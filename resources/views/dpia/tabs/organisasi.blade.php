@@ -4,6 +4,7 @@
     $kontakPpdp = implode(' / ', array_filter([$o['ppdp_email'] ?? null, $o['ppdp_hp'] ?? null]));
 @endphp
 
+<x-readonly label="Nama Pemerintah Daerah" :value="$o['nama_pemda'] ?? null" />
 <x-readonly label="Nama Pengendali Data Pribadi" :value="$o['nama_instansi']" />
 <x-readonly label="Alamat Kantor Resmi" :value="$o['alamat']" multiline />
 <x-readonly label="Nomor Telepon / Email Resmi" :value="$kontakInstansi" />

@@ -3,6 +3,7 @@
     $pen    = $dpia['penilaian'] ?? [];
     $m      = $MR::nilai($pen['metodologi'] ?? []);
     $risiko = $MR::daftarRisiko($pen);
+    $wajib  = \App\Http\Controllers\DpiaController::tabWajib('rekomendasi');
 
     // Risiko yang residualnya masih Tinggi/Sangat Tinggi (level >= 4) menurut Tab VII
     $masihTinggi = [];
@@ -21,19 +22,23 @@
     $konsultasi = old('lembaga_konsultasi', $d['lembaga_konsultasi'] ?? null);
 @endphp
 
+@unless ($wajib)
+    <div class="alert warn">Sementara (tahap review): Tab VIII boleh dikosongkan atau belum disimpan; DPIA tetap dapat diekspor ke PDF.</div>
+@endunless
+
 {{-- A. PPDP --}}
 <h3 class="sub">A. Rekomendasi dengan PPDP</h3>
 
 <x-readonly label="Nama PPDP" :value="$ropa['organisasi']['nama_ppdp']" hint="Diambil dari RoPA Tab II." />
 
 <x-field name="ppdp_tanggal" label="Tanggal Rekomendasi PPDP" type="date"
-         :value="$d['ppdp_tanggal'] ?? null" required />
+         :value="$d['ppdp_tanggal'] ?? null" :required="$wajib" />
 
 <x-field name="ppdp_saran" label="Saran/Rekomendasi PPDP" type="textarea" rows="10"
-         :value="$d['ppdp_saran'] ?? null" required />
+         :value="$d['ppdp_saran'] ?? null" :required="$wajib" />
 
 <x-field name="ppdp_tindak_lanjut" label="Tindak Lanjut atas Saran PPDP" type="textarea" rows="10"
-         :value="$d['ppdp_tindak_lanjut'] ?? null" required />
+         :value="$d['ppdp_tindak_lanjut'] ?? null" :required="$wajib" />
 
 {{-- B. Lembaga --}}
 <h3 class="sub">B. Rekomendasi dengan Lembaga</h3>
@@ -54,7 +59,7 @@
 @endif
 
 <fieldset class="field">
-    <legend>Apakah konsultasi dengan Lembaga dilakukan? <span class="req">*</span></legend>
+    <legend>Apakah konsultasi dengan Lembaga dilakukan? @if ($wajib)<span class="req">*</span>@endif</legend>
     <div class="radios">
         <label class="check">
             <input type="radio" name="lembaga_konsultasi" value="ya" data-lembaga-toggle @checked($konsultasi === 'ya')>
@@ -70,13 +75,13 @@
 
 <div data-lembaga @if ($konsultasi !== 'ya') hidden @endif>
     <x-field name="lembaga_tanggal" label="Tanggal Rekomendasi Lembaga" type="date"
-             :value="$d['lembaga_tanggal'] ?? null" required />
+             :value="$d['lembaga_tanggal'] ?? null" :required="$wajib" />
 
     <x-field name="lembaga_saran" label="Saran/Rekomendasi Lembaga" type="textarea" rows="10"
-             :value="$d['lembaga_saran'] ?? null" required />
+             :value="$d['lembaga_saran'] ?? null" :required="$wajib" />
 
     <x-field name="lembaga_tindak_lanjut" label="Tindak Lanjut atas Saran Lembaga" type="textarea" rows="10"
-             :value="$d['lembaga_tindak_lanjut'] ?? null" required />
+             :value="$d['lembaga_tindak_lanjut'] ?? null" :required="$wajib" />
 </div>
 
 <script>

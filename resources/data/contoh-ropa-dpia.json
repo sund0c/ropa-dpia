@@ -1,7 +1,7 @@
 {
     "format": "ropa-dpia",
     "versi": 1,
-    "diekspor": "2026-11-10T08:44:00+08:00",
+    "diekspor": "2026-12-02T14:00:00+08:00",
     "ropa": {
         "nomor": "ROPA-20261008-YVPPBM",
         "dokumen": {
@@ -24,6 +24,7 @@
             ]
         },
         "organisasi": {
+            "nama_pemda": "Pemerintah Provinsi Bali",
             "nama_instansi": "Dinas Komunikasi, Informatika dan Statistik",
             "alamat": "Jalan D.I. Panjaitan Nomor 7 Kecamatan Denpasar Selatan, Kota Denpasar, Bali 80235",
             "telepon": "0361225859",
@@ -78,6 +79,7 @@
                 "anak"
             ],
             "transfer": [],
+            "pengungkapan": [],
             "kelompok_rentan": "1",
             "data_anak": "1",
             "estimasi_subjek": "2000",
@@ -153,13 +155,19 @@
                     "tanggal": "2026-11-03",
                     "deskripsi": "Penyusunan awal",
                     "oleh": "Ina Ayu"
+                },
+                {
+                    "versi": "1.1",
+                    "tanggal": "2026-12-02",
+                    "deskripsi": "Penyederhanaan risiko inheren menjadi satu risiko per siklus; penyesuaian kontrol, risiko residual, dan rencana penanganan",
+                    "oleh": "Ina Ayu"
                 }
             ]
         },
         "risiko": {
             "keterangan": {
-                "skala_besar": "Estimasi jumlah subjek data 2.000 orang.",
-                "data_spesifik": "Data anak"
+                "data_spesifik": "Data anak",
+                "skala_besar": "Estimasi jumlah subjek data 2.000 orang."
             }
         },
         "deskripsi": {
@@ -257,14 +265,8 @@
             "inheren": {
                 "pemerolehan": [
                     {
-                        "id": "wsyeismmju",
-                        "risiko": "Data yang dikumpulkan melebihi kebutuhan: salinan KTP memuat agama, status perkawinan, dan pekerjaan yang tidak diperlukan layanan, atau pemohon diminta dokumen tambahan (misalnya foto diri dengan KTP).",
-                        "kemungkinan": "3",
-                        "dampak": "3"
-                    },
-                    {
                         "id": "2ydkzbewsb",
-                        "risiko": "Formulir dan salinan KTP diterima melalui kanal tidak resmi (WhatsApp atau email pribadi petugas), atau berkas fisik tertinggal di meja layanan sehingga dapat dilihat orang lain.",
+                        "risiko": "Formulir dan salinan KTP pemohon diterima melalui kanal tidak resmi (WhatsApp atau email pribadi petugas), sehingga data pribadi tersimpan di perangkat pribadi di luar kendali PPID.",
                         "kemungkinan": "3",
                         "dampak": "4"
                     }
@@ -275,12 +277,6 @@
                         "risiko": "Petugas mengakses atau menggunakan identitas pemohon di luar keperluan layanan, misalnya membagikan identitas pemohon ke unit yang informasinya dimohon sehingga pemohon dapat mengalami tekanan atau intimidasi.",
                         "kemungkinan": "2",
                         "dampak": "4"
-                    },
-                    {
-                        "id": "p9duqsbw4b",
-                        "risiko": "Kesalahan verifikasi identitas sehingga informasi diberikan kepada pihak yang memakai identitas orang lain.",
-                        "kemungkinan": "2",
-                        "dampak": "3"
                     }
                 ],
                 "penyimpanan": [
@@ -289,12 +285,6 @@
                         "risiko": "Akses tidak sah ke basis data atau berkas unggahan salinan KTP pada aplikasi akibat serangan siber, celah aplikasi, atau kredensial admin yang bocor; berkas KTP tersimpan tanpa enkripsi.",
                         "kemungkinan": "3",
                         "dampak": "5"
-                    },
-                    {
-                        "id": "zvtvr9glod",
-                        "risiko": "Formulir dan fotokopi KTP fisik hilang, rusak, atau diakses pihak tidak berwenang; data disimpan melebihi masa retensi.",
-                        "kemungkinan": "2",
-                        "dampak": "4"
                     }
                 ],
                 "perbaikan": [
@@ -303,12 +293,6 @@
                         "risiko": "Akun pemohon pada aplikasi diambil alih (kata sandi lemah atau proses reset tidak aman) sehingga data identitas diubah atau dilihat pihak lain.",
                         "kemungkinan": "2",
                         "dampak": "4"
-                    },
-                    {
-                        "id": "i3ukwtu1wz",
-                        "risiko": "Data pemohon diubah petugas tanpa jejak, atau pemohon tidak memiliki cara untuk memperbaiki data yang keliru.",
-                        "kemungkinan": "2",
-                        "dampak": "3"
                     }
                 ],
                 "penampilan": [
@@ -317,25 +301,13 @@
                         "risiko": "Identitas pemohon (NIK, alamat, kontak) ikut terpublikasi dalam register permohonan atau laporan layanan PPID, atau ikut terkirim saat permohonan diteruskan ke perangkat daerah pengelola informasi.",
                         "kemungkinan": "4",
                         "dampak": "5"
-                    },
-                    {
-                        "id": "9rue0kmyni",
-                        "risiko": "Jawaban atau dokumen informasi dikirim ke alamat email atau alamat surat yang salah, atau laporan ke KI Pusat, Kemendagri, Sekda, dan KI Bali memuat identitas pemohon yang tidak diperlukan.",
-                        "kemungkinan": "3",
-                        "dampak": "3"
                     }
                 ],
                 "penghapusan": [
                     {
                         "id": "bswzcl7goy",
-                        "risiko": "Data pemohon (termasuk di cadangan/backup) tidak dihapus setelah masa retensi berakhir.",
-                        "kemungkinan": "2",
-                        "dampak": "2"
-                    },
-                    {
-                        "id": "gtz2eveskh",
-                        "risiko": "Pemusnahan berkas fisik tidak aman, misalnya dibuang utuh atau dijual sebagai kertas bekas tanpa dihancurkan.",
-                        "kemungkinan": "2",
+                        "risiko": "Data pemohon pada aplikasi, cadangan (backup), dan berkas fisik tidak dimusnahkan setelah masa retensi berakhir, atau dimusnahkan dengan cara tidak aman (misalnya kertas dibuang utuh atau dijual sebagai kertas bekas).",
+                        "kemungkinan": "3",
                         "dampak": "4"
                     }
                 ]
@@ -343,7 +315,7 @@
         },
         "pengendalian": {
             "kontrol": {
-                "wsyeismmju": [
+                "2ydkzbewsb": [
                     {
                         "langkah": "SOP Permintaan Informasi Publik Online dan Offline",
                         "status": "aktif",
@@ -351,18 +323,10 @@
                         "jenis": "organisasi"
                     },
                     {
-                        "langkah": "SOP Permintaan Informasi Publik Offline",
+                        "langkah": "Permohonan daring melalui Aplikasi Bali Satu Data (kanal resmi)",
                         "status": "aktif",
-                        "bukti": "Dokumen SOP",
-                        "jenis": "organisasi"
-                    }
-                ],
-                "2ydkzbewsb": [
-                    {
-                        "langkah": "SOP Permintaan Informasi Publik Online dan Offline",
-                        "status": "aktif",
-                        "bukti": "Dokumen SOP",
-                        "jenis": "organisasi"
+                        "bukti": "Screenshot formulir permohonan pada aplikasi",
+                        "jenis": "teknis"
                     },
                     {
                         "langkah": "Bimtek Admin PPID Pelaksana",
@@ -391,23 +355,9 @@
                         "jenis": "operasional"
                     }
                 ],
-                "p9duqsbw4b": [
-                    {
-                        "langkah": "SOP Permintaan Informasi Publik Online dan Offline (tahap verifikasi identitas)",
-                        "status": "aktif",
-                        "bukti": "Dokumen SOP",
-                        "jenis": "organisasi"
-                    },
-                    {
-                        "langkah": "Bimtek Admin PPID Pelaksana",
-                        "status": "aktif",
-                        "bukti": "Daftar hadir/materi Bimtek",
-                        "jenis": "operasional"
-                    }
-                ],
                 "ornkuqi2ky": [
                     {
-                        "langkah": "Enkripsi AES-256-CBC (Laravel) untuk NIK, nama, email, nomor telepon",
+                        "langkah": "Enkripsi AES-256-CBC (Laravel) untuk NIK, nama, email, dan nomor telepon",
                         "status": "aktif",
                         "bukti": "Screenshot konfigurasi enkripsi aplikasi",
                         "jenis": "teknis"
@@ -431,20 +381,6 @@
                         "jenis": "teknis"
                     }
                 ],
-                "zvtvr9glod": [
-                    {
-                        "langkah": "Filing cabinet menggunakan kunci",
-                        "status": "aktif",
-                        "bukti": "Foto filing cabinet",
-                        "jenis": "operasional"
-                    },
-                    {
-                        "langkah": "SOP Permintaan Informasi Publik Offline",
-                        "status": "aktif",
-                        "bukti": "Dokumen SOP",
-                        "jenis": "organisasi"
-                    }
-                ],
                 "7obd4t9z3q": [
                     {
                         "langkah": "Manajemen kata sandi ketat (SSO)",
@@ -459,101 +395,52 @@
                         "jenis": "teknis"
                     }
                 ],
-                "i3ukwtu1wz": [
-                    {
-                        "langkah": "Log Audit Trail",
-                        "status": "aktif",
-                        "bukti": "Screenshot log aplikasi",
-                        "jenis": "teknis"
-                    },
-                    {
-                        "langkah": "SOP Penanganan Keberatan (jalur koreksi data pemohon)",
-                        "status": "aktif",
-                        "bukti": "Dokumen SOP",
-                        "jenis": "organisasi"
-                    }
-                ],
                 "y3eukhsxqw": [
                     {
-                        "langkah": "SOP Permintaan Informasi Publik Online dan Offline — bukti: dokumen SOP",
+                        "langkah": "SOP Permintaan Informasi Publik Online dan Offline",
                         "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026  Sub-bab 4.1 dan 5.2",
+                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Sub-bab 4.1 dan 5.2",
                         "jenis": "organisasi"
                     },
                     {
-                        "langkah": "Role Based Access Control (SSO) — bukti: modul hak akses",
+                        "langkah": "Role Based Access Control (SSO)",
                         "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026  Sub-bab 5.1; dokumen izin keamanan perangkat",
+                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Sub-bab 5.1",
                         "jenis": "teknis"
                     },
                     {
-                        "langkah": "Bimtek Admin PPID Pelaksana — bukti: daftar hadir bimtek",
+                        "langkah": "Bimtek Admin PPID Pelaksana",
                         "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026  Sub-bab 5.3",
-                        "jenis": "teknis"
-                    }
-                ],
-                "9rue0kmyni": [
-                    {
-                        "langkah": "SOP Permintaan Informasi Publik Online dan Offline — bukti: dokumen SOP",
-                        "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Sub-bab 2.4 huruf o–p; dokumen NDA dan BAST",
+                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Sub-bab 5.3; daftar hadir Bimtek",
                         "jenis": "operasional"
-                    },
-                    {
-                        "langkah": "Bimtek Admin PPID Pelaksana — bukti: daftar hadir bimtek",
-                        "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Sub-bab 5.4 huruf c; dokumen KAK",
-                        "jenis": "organisasi"
                     }
                 ],
                 "bswzcl7goy": [
                     {
-                        "langkah": "Backup berkala (harian, mingguan, bulanan, tahunan) — bukti: jadwal backup",
+                        "langkah": "Filing cabinet menggunakan kunci",
                         "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Bab VI",
+                        "bukti": "Foto filing cabinet",
                         "jenis": "operasional"
-                    }
-                ],
-                "gtz2eveskh": [
+                    },
                     {
-                        "langkah": "Filing cabinet menggunakan kunci — bukti: foto filing cabinet",
+                        "langkah": "Pemusnahan berkas fisik dengan mesin penghancur kertas",
                         "status": "aktif",
-                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Bab VI; log pemusnahan aplikasi",
+                        "bukti": "SK Kadiskominfos Prov Bali Nomor 279 Tahun 2026 Bab VI; foto mesin penghancur kertas",
+                        "jenis": "operasional"
+                    },
+                    {
+                        "langkah": "Penghapusan data secara manual pada aplikasi",
+                        "status": "aktif",
+                        "bukti": "Log pemusnahan aplikasi",
                         "jenis": "teknis"
                     }
                 ]
             },
             "residual": {
-                "wsyeismmju": [
-                    {
-                        "risiko": "Salinan KTP tetap memuat data yang tidak diperlukan layanan (agama, status perkawinan, pekerjaan)",
-                        "langkah": "Menambahkan ketentuan di SOP bahwa yang diminta hanya salinan KTP sesuai PerKI 1/2021 Pasal 27 (tanpa dokumen atau foto tambahan), dan menganjurkan pemohon menutup kolom yang tidak diperlukan",
-                        "kemungkinan": "2",
-                        "dampak": "3",
-                        "keputusan": "mitigasi",
-                        "penanganan": [
-                            {
-                                "langkah": "Merevisi SOP Permintaan Informasi Publik Online dan Offline: persyaratan identitas hanya salinan KTP sesuai PerKI 1/2021 Pasal 27, tanpa dokumen atau foto tambahan",
-                                "pj": "Pengelola Layanan PPID",
-                                "bulan": "12",
-                                "tahun": "2026",
-                                "status": "belum"
-                            },
-                            {
-                                "langkah": "Menambahkan anjuran pada formulir dan laman PPID agar pemohon menutup kolom KTP yang tidak diperlukan (agama, status perkawinan, pekerjaan)",
-                                "pj": "Pengelola Layanan PPID",
-                                "bulan": "12",
-                                "tahun": "2026",
-                                "status": "belum"
-                            }
-                        ]
-                    }
-                ],
                 "2ydkzbewsb": [
                     {
-                        "risiko": "Petugas masih dapat menerima berkas lewat WhatsApp/email pribadi, dan berkas fisik dapat tertinggal di meja layanan.",
-                        "langkah": "Larangan tertulis penerimaan berkas melalui kanal pribadi; berkas fisik langsung disimpan di filing cabinet terkunci setelah diterima.",
+                        "risiko": "Petugas masih dapat menerima berkas melalui WhatsApp atau email pribadi karena belum ada larangan tertulis.",
+                        "langkah": "Menerbitkan larangan tertulis penerimaan berkas melalui kanal pribadi dan mengarahkan seluruh permohonan ke aplikasi, email resmi PPID, atau meja layanan.",
                         "kemungkinan": "2",
                         "dampak": "4",
                         "keputusan": "mitigasi",
@@ -566,10 +453,10 @@
                                 "status": "belum"
                             },
                             {
-                                "langkah": "Menambahkan langkah di SOP Offline: berkas fisik langsung disimpan di filing cabinet terkunci setelah diterima",
+                                "langkah": "Menyosialisasikan larangan tersebut kepada Admin PPID Pelaksana melalui Bimtek",
                                 "pj": "Pengelola Layanan PPID",
-                                "bulan": "12",
-                                "tahun": "2026",
+                                "bulan": "1",
+                                "tahun": "2027",
                                 "status": "belum"
                             }
                         ]
@@ -578,27 +465,17 @@
                 "clv5umnsal": [
                     {
                         "risiko": "Petugas berwenang tetap dapat melihat identitas pemohon saat memproses permohonan.",
-                        "langkah": "Identitas pemohon tidak disertakan saat permohonan diteruskan ke unit pengelola informasi, kecuali diperlukan.",
+                        "langkah": "Akses dibatasi sesuai peran dan setiap akses tercatat di log audit; tidak diperlukan langkah tambahan.",
                         "kemungkinan": "1",
                         "dampak": "4",
                         "keputusan": "diterima",
                         "penanganan": []
                     }
                 ],
-                "p9duqsbw4b": [
-                    {
-                        "risiko": "Salinan KTP palsu atau milik orang lain masih mungkin lolos verifikasi visual",
-                        "langkah": "-",
-                        "kemungkinan": "1",
-                        "dampak": "3",
-                        "keputusan": "diterima",
-                        "penanganan": []
-                    }
-                ],
                 "ornkuqi2ky": [
                     {
-                        "risiko": "Berkas foto/salinan KTP tidak terenkripsi saat disimpan, sehingga dapat terbaca bila server atau penyimpanan berhasil diakses langsung",
-                        "langkah": "Enkripsi berkas KTP saat disimpan (encryption at rest) dan pengujian keamanan aplikasi berkala",
+                        "risiko": "Berkas foto/salinan KTP tidak terenkripsi saat disimpan, sehingga dapat terbaca bila server atau penyimpanan berhasil diakses langsung.",
+                        "langkah": "Enkripsi berkas KTP saat disimpan (encryption at rest) dan pengujian keamanan aplikasi secara berkala.",
                         "kemungkinan": "2",
                         "dampak": "5",
                         "keputusan": "mitigasi",
@@ -611,27 +488,9 @@
                                 "status": "belum"
                             },
                             {
-                                "langkah": "Melakukan pengujian keamanan aplikasi PPID secara berkala (minimal setahun sekali)",
+                                "langkah": "Melakukan pengujian keamanan aplikasi PPID secara berkala (minimal setahun sekali dan setiap ada perubahan besar)",
                                 "pj": "Pengelola Layanan PPID",
                                 "bulan": "3",
-                                "tahun": "2027",
-                                "status": "belum"
-                            }
-                        ]
-                    }
-                ],
-                "zvtvr9glod": [
-                    {
-                        "risiko": "Belum ada jadwal retensi tertulis untuk formulir dan fotokopi KTP fisik",
-                        "langkah": "Menetapkan jadwal retensi arsip permohonan informasi sesuai JRA",
-                        "kemungkinan": "1",
-                        "dampak": "4",
-                        "keputusan": "mitigasi",
-                        "penanganan": [
-                            {
-                                "langkah": "Menetapkan jadwal retensi formulir dan fotokopi KTP pemohon sesuai Jadwal Retensi Arsip (JRA)",
-                                "pj": "Pengelola Layanan PPID",
-                                "bulan": "2",
                                 "tahun": "2027",
                                 "status": "belum"
                             }
@@ -640,59 +499,31 @@
                 ],
                 "7obd4t9z3q": [
                     {
-                        "risiko": "Akun pemohon belum menggunakan autentikasi dua faktor",
-                        "langkah": "Menerapkan verifikasi OTP email pada reset kata sandi dan login dari perangkat baru",
+                        "risiko": "Akun pemohon belum menggunakan autentikasi dua faktor.",
+                        "langkah": "Kebijakan kata sandi ketat (SSO) dan log audit dinilai memadai untuk saat ini; autentikasi dua faktor dipertimbangkan pada pengembangan aplikasi berikutnya.",
                         "kemungkinan": "1",
                         "dampak": "4",
-                        "keputusan": "mitigasi",
-                        "penanganan": [
-                            {
-                                "langkah": "Menerapkan verifikasi OTP melalui email pada reset kata sandi dan login dari perangkat baru",
-                                "pj": "Pengelola Layanan PPID",
-                                "bulan": "3",
-                                "tahun": "2027",
-                                "status": "belum"
-                            }
-                        ]
-                    }
-                ],
-                "i3ukwtu1wz": [
-                    {
-                        "risiko": "Prosedur koreksi data pribadi oleh pemohon belum dijelaskan secara khusus.",
-                        "langkah": "-",
-                        "kemungkinan": "1",
-                        "dampak": "3",
                         "keputusan": "diterima",
                         "penanganan": []
                     }
                 ],
                 "y3eukhsxqw": [
                     {
-                        "risiko": "Register dan laporan layanan masih berpotensi memuat identitas pemohon yang tidak diperlukan",
-                        "langkah": "Register publik dan laporan ke KI/Kemendagri hanya memuat nama (atau inisial) tanpa NIK, alamat, dan kontak; identitas tidak ikut diteruskan ke OPD pengelola informasi.",
+                        "risiko": "Register, laporan layanan, dan permohonan yang diteruskan ke perangkat daerah masih berpotensi memuat identitas pemohon karena format bakunya belum ditetapkan.",
+                        "langkah": "Menetapkan format register dan laporan yang hanya memuat nama atau inisial pemohon tanpa NIK, alamat, dan kontak; identitas pemohon tidak disertakan saat permohonan diteruskan ke perangkat daerah.",
                         "kemungkinan": "2",
                         "dampak": "4",
-                        "keputusan": "diterima",
-                        "penanganan": []
-                    }
-                ],
-                "9rue0kmyni": [
-                    {
-                        "risiko": "Kesalahan pengiriman karena salah ketik alamat email/surat masih mungkin terjadi.",
-                        "langkah": "Pemeriksaan ulang alamat tujuan sebelum pengiriman (dua orang untuk dokumen yang memuat data pribadi)",
-                        "kemungkinan": "2",
-                        "dampak": "3",
                         "keputusan": "mitigasi",
                         "penanganan": [
                             {
-                                "langkah": "Menambahkan langkah pemeriksaan ulang alamat email/surat tujuan sebelum jawaban atau dokumen informasi dikirim (diperiksa dua orang untuk dokumen yang memuat data pribadi) dalam SOP Permintaan Informasi Publik Online dan Offline",
+                                "langkah": "Menetapkan format register permohonan dan laporan layanan PPID ke KI Pusat, Kemendagri, Sekda, dan KI Bali yang hanya memuat nama/inisial pemohon atau data rekapitulasi",
                                 "pj": "Pengelola Layanan PPID",
                                 "bulan": "12",
                                 "tahun": "2026",
                                 "status": "belum"
                             },
                             {
-                                "langkah": "Menyesuaikan format laporan layanan PPID ke KI Pusat, Kemendagri, Sekda, dan KI Bali agar hanya memuat data statistik/rekap tanpa identitas pemohon",
+                                "langkah": "Merevisi SOP Permintaan Informasi Publik Online dan Offline: permohonan yang diteruskan ke perangkat daerah pengelola informasi tidak menyertakan identitas pemohon",
                                 "pj": "Pengelola Layanan PPID",
                                 "bulan": "12",
                                 "tahun": "2026",
@@ -703,41 +534,30 @@
                 ],
                 "bswzcl7goy": [
                     {
-                        "risiko": "Belum ada prosedur penghapusan data elektronik dan cadangan setelah masa retensi berakhir",
-                        "langkah": "Menyusun prosedur penghapusan data pemohon (termasuk di cadangan) sesuai jadwal retensi.",
-                        "kemungkinan": "3",
+                        "risiko": "Belum ada jadwal retensi tertulis serta prosedur penghapusan data elektronik (termasuk cadangan) dan pemusnahan berkas fisik.",
+                        "langkah": "Menetapkan jadwal retensi sesuai JRA serta menyusun prosedur penghapusan data dan pemusnahan berkas fisik yang disertai berita acara.",
+                        "kemungkinan": "2",
                         "dampak": "3",
                         "keputusan": "mitigasi",
                         "penanganan": [
                             {
-                                "langkah": "Menyusun prosedur penghapusan data pemohon pada aplikasi dan cadangan (backup) setelah masa retensi berakhir",
+                                "langkah": "Menetapkan jadwal retensi formulir, salinan KTP, dan data pemohon pada aplikasi sesuai Jadwal Retensi Arsip (JRA)",
+                                "pj": "Pengelola Layanan PPID",
+                                "bulan": "2",
+                                "tahun": "2027",
+                                "status": "belum"
+                            },
+                            {
+                                "langkah": "Menyusun prosedur penghapusan data pemohon pada aplikasi dan cadangan (backup) serta pemusnahan berkas fisik dengan mesin penghancur kertas",
                                 "pj": "Pengelola Layanan PPID",
                                 "bulan": "3",
                                 "tahun": "2027",
                                 "status": "belum"
                             },
                             {
-                                "langkah": "Melaksanakan penghapusan data pertama sesuai prosedur dan mencatatnya dalam berita acara",
+                                "langkah": "Melaksanakan penghapusan/pemusnahan pertama sesuai prosedur dan mencatatnya dalam berita acara",
                                 "pj": "Pengelola Layanan PPID",
                                 "bulan": "6",
-                                "tahun": "2027",
-                                "status": "belum"
-                            }
-                        ]
-                    }
-                ],
-                "gtz2eveskh": [
-                    {
-                        "risiko": "Belum ada prosedur pemusnahan berkas fisik (penghancuran dokumen dan berita acara).",
-                        "langkah": "Pemusnahan dengan mesin penghancur kertas disertai berita acara pemusnahan",
-                        "kemungkinan": "2",
-                        "dampak": "4",
-                        "keputusan": "mitigasi",
-                        "penanganan": [
-                            {
-                                "langkah": "Menyusun prosedur pemusnahan berkas fisik dengan mesin penghancur kertas disertai berita acara pemusnahan",
-                                "pj": "Pengelola Layanan PPID",
-                                "bulan": "2",
                                 "tahun": "2027",
                                 "status": "belum"
                             }
@@ -748,8 +568,8 @@
         },
         "rekomendasi": {
             "ppdp_tanggal": "2026-10-20",
-            "ppdp_saran": "1. Memprioritaskan penanganan R3.1 dengan menerapkan enkripsi berkas salinan KTP saat disimpan pada aplikasi, serta melaksanakan pengujian keamanan aplikasi secara berkala dan setiap kali ada perubahan besar.\r\n2. Memastikan register permohonan, laporan layanan kepada KI Pusat, Kemendagri, Sekretariat Daerah, dan KI Bali, serta permohonan yang diteruskan ke perangkat daerah pengelola informasi tidak memuat NIK, alamat, kontak, maupun salinan KTP pemohon.\r\n3. Menetapkan jadwal retensi tertulis untuk formulir, salinan KTP, dan data pemohon pada aplikasi (termasuk cadangan) mengacu pada JRA, berikut tata cara pemusnahan yang aman dan berita acaranya.\r\n4. Memperbarui SOP Permintaan Informasi Publik agar memuat larangan penerimaan berkas melalui kanal pribadi petugas, pembatasan dokumen yang diminta hanya sesuai PerKI No. 1 Tahun 2021 Pasal 27, dan prosedur koreksi data oleh pemohon.\r\n5. Melakukan peninjauan ulang DPIA setiap terjadi perubahan aplikasi, alur layanan, atau peraturan, dan paling lambat pada tanggal review berikutnya.",
-            "ppdp_tindak_lanjut": "Saran PPDP diterima dan dituangkan dalam Langkah Penanganan Risiko pada bagian F.3 dengan target penyelesaian Desember 2026 sampai dengan Juni 2027:\r\n1. Enkripsi berkas KTP dan pengujian keamanan aplikasi (R3.1) dijadwalkan bersama pengelola aplikasi.\r\n2. Format register dan laporan layanan disesuaikan agar hanya memuat nama atau inisial pemohon (R5.1, R5.2).\r\n3. Jadwal retensi dan prosedur pemusnahan disusun bersama pengelola arsip (R3.2, R6.1, R6.2).\r\n4. Revisi SOP Permintaan Informasi Publik dan sosialisasinya kepada Admin PPID Pelaksana melalui bimtek (R1.1, R1.2, R4.2).\r\n5. Verifikasi OTP pada reset kata sandi dan login dari perangkat baru (R4.1).\r\nKemajuan pelaksanaan dipantau oleh PPDP dan dilaporkan kepada Pengendali Data Pribadi pada saat review DPIA berikutnya.",
+            "ppdp_saran": "1. Memprioritaskan penanganan R3.1 dengan menerapkan enkripsi berkas salinan KTP saat disimpan pada aplikasi, serta melaksanakan pengujian keamanan aplikasi secara berkala dan setiap kali ada perubahan besar.\r\n2. Memastikan register permohonan, laporan layanan kepada KI Pusat, Kemendagri, Sekretariat Daerah, dan KI Bali, serta permohonan yang diteruskan ke perangkat daerah pengelola informasi tidak memuat NIK, alamat, kontak, maupun salinan KTP pemohon (R5.1).\r\n3. Melarang penerimaan berkas permohonan melalui kanal pribadi petugas dan mengarahkan seluruh permohonan ke kanal resmi PPID (R1.1).\r\n4. Menetapkan jadwal retensi tertulis untuk formulir, salinan KTP, dan data pemohon pada aplikasi (termasuk cadangan) mengacu pada JRA, berikut tata cara pemusnahan yang aman dan berita acaranya (R6.1).\r\n5. Melakukan peninjauan ulang DPIA setiap terjadi perubahan aplikasi, alur layanan, atau peraturan, dan paling lambat pada tanggal review berikutnya.",
+            "ppdp_tindak_lanjut": "Saran PPDP diterima dan dituangkan dalam Langkah Penanganan Risiko pada bagian F.3 dengan target penyelesaian Desember 2026 sampai dengan Juni 2027:\r\n1. Enkripsi berkas KTP dan pengujian keamanan aplikasi (R3.1) dijadwalkan bersama pengelola aplikasi.\r\n2. Format register dan laporan layanan ditetapkan agar hanya memuat nama atau inisial pemohon, dan SOP direvisi agar identitas tidak ikut diteruskan ke perangkat daerah (R5.1).\r\n3. Larangan tertulis penerimaan berkas melalui kanal pribadi diterbitkan dan disosialisasikan melalui Bimtek Admin PPID Pelaksana (R1.1).\r\n4. Jadwal retensi dan prosedur penghapusan/pemusnahan disusun bersama pengelola arsip (R6.1).\r\nRisiko R2.1 dan R4.1 diterima karena kontrol yang ada dinilai memadai. Kemajuan pelaksanaan dipantau oleh PPDP dan dilaporkan kepada Pengendali Data Pribadi pada saat review DPIA berikutnya.",
             "lembaga_konsultasi": "tidak",
             "lembaga_tanggal": null,
             "lembaga_saran": null,
@@ -759,13 +579,13 @@
             "ringkasan": {
                 "kebutuhan": "Pemrosesan dinilai diperlukan dan proporsional; seluruh aspek kebutuhan dan proporsionalitas terpenuhi.",
                 "inheren": "Skor 20 (Tinggi) pada R5.1: Identitas pemohon (NIK, alamat, kontak) ikut terpublikasi dalam register permohonan atau laporan layanan PPID, atau ikut terkirim saat permohonan diteruskan ke perangkat daerah pengelola informasi.",
-                "residual": "Skor 10 (Rendah) pada R3.1: Berkas foto/salinan KTP tidak terenkripsi saat disimpan, sehingga dapat terbaca bila server atau penyimpanan berhasil diakses langsung"
+                "residual": "Skor 10 (Rendah) pada R3.1: Berkas foto/salinan KTP tidak terenkripsi saat disimpan, sehingga dapat terbaca bila server atau penyimpanan berhasil diakses langsung."
             },
             "efektivitas": "efektif",
             "keputusan_akhir": "lanjut",
             "catatan": "-",
             "ringkasan_publik": "Pejabat Pengelola Informasi dan Dokumentasi (PPID) Pemerintah Provinsi Bali, yang dikelola oleh Dinas Komunikasi, Informatika dan Statistik Provinsi Bali, melayani permohonan informasi publik sebagaimana diatur dalam Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik.\r\n\r\nData pribadi yang dikumpulkan\r\nUntuk mengajukan permohonan informasi, pemohon diminta memberikan nama, Nomor Induk Kependudukan (NIK), alamat, nomor telepon dan/atau email, serta salinan KTP. Persyaratan ini ditetapkan oleh Peraturan Komisi Informasi Nomor 1 Tahun 2021 tentang Standar Layanan Informasi Publik. Permohonan dapat diajukan secara langsung di meja layanan maupun secara daring.\r\n\r\nTujuan penggunaan\r\nData pribadi pemohon hanya digunakan untuk:\r\n- memastikan pemohon berhak mengajukan permohonan informasi publik;\r\n- mencatat permohonan dalam register layanan;\r\n- menyampaikan tanggapan dan informasi yang dimohon;\r\n- menangani keberatan dan sengketa informasi;\r\n- menyusun laporan layanan informasi publik dalam bentuk rekapitulasi.\r\n\r\nPihak yang dapat mengakses\r\nData pribadi hanya dapat diakses oleh petugas PPID yang berwenang. Register permohonan dan laporan layanan yang disampaikan kepada instansi terkait tidak memuat NIK, alamat, kontak, maupun salinan KTP pemohon. Data pribadi pemohon tidak dijual dan tidak diberikan kepada pihak lain di luar keperluan layanan, kecuali diwajibkan oleh peraturan perundang-undangan.\r\n\r\nPenyimpanan\r\nData pribadi disimpan selama diperlukan untuk layanan dan sesuai jadwal retensi arsip yang berlaku, kemudian dimusnahkan.\r\n\r\nHak pemohon\r\nPemohon berhak memperoleh informasi tentang pemrosesan data pribadinya, mengakses dan memperbaiki data yang keliru, meminta penghapusan sesuai ketentuan peraturan perundang-undangan, serta mengajukan keberatan sebagaimana diatur dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.\r\n\r\nKontak\r\nPermohonan terkait hak atas data pribadi dapat disampaikan melalui email ppid@baliprov.go.id atau secara langsung di Dinas Komunikasi, Informatika dan Statistik Provinsi Bali, Jalan D.I. Panjaitan Nomor 7, Denpasar.\r\n\r\nPemerintah Provinsi Bali berkomitmen melindungi data pribadi pemohon informasi sesuai dengan ketentuan peraturan perundang-undangan."
         },
-        "diperbarui": "2026-11-10T08:43:52+08:00"
+        "diperbarui": "2026-12-02T14:00:00+08:00"
     }
 }

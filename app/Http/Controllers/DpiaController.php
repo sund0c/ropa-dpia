@@ -36,6 +36,17 @@ class DpiaController extends Controller
     /** Tab yang seluruh isinya diambil dari RoPA: tanpa input, tanpa simpan, otomatis lengkap. */
     public const TABS_OTOMATIS = ['organisasi'];
 
+    /**
+     * SEMENTARA (tahap review): tab yang boleh dikosongkan / belum disimpan dan DPIA tetap bisa diekspor.
+     * Kosongkan array ini untuk mewajibkannya kembali.
+     */
+    public const TABS_OPSIONAL = ['rekomendasi', 'kesimpulan'];
+
+    public static function tabWajib(string $tab): bool
+    {
+        return ! in_array($tab, self::TABS_OPSIONAL, true);
+    }
+
     public const STATUS_DOKUMEN = [
         'draf'      => 'Draf',
         'direviu'   => 'Direviu',
@@ -420,6 +431,18 @@ class DpiaController extends Controller
     // =====================================================================
 
     private function rules(string $tab): array
+    {
+        $rules = $this->rulesTab($tab);
+        if (self::tabWajib($tab)) return $rules;
+
+        // Tab opsional: semua aturan "wajib" dilepas, format/isi tetap divalidasi bila diisi
+        return array_map(fn(array $r) => ['nullable', ...array_values(array_filter(
+            $r,
+            fn($x) => ! (is_string($x) && ($x === 'nullable' || str_starts_with($x, 'required')))
+        ))], $rules);
+    }
+
+    private function rulesTab(string $tab): array
     {
         return match ($tab) {
             'dokumen' => [

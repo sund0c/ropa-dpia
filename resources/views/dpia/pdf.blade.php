@@ -11,8 +11,9 @@
     $kb = $dpia['kebutuhan'];
     $pn = $dpia['penilaian'];
     $pg = $dpia['pengendalian'];
-    $rk = $dpia['rekomendasi'];
-    $ks = $dpia['kesimpulan'];
+    // G & H sementara boleh kosong/belum disimpan (DpiaController::TABS_OPSIONAL)
+    $rk = (array) ($dpia['rekomendasi'] ?? []);
+    $ks = (array) ($dpia['kesimpulan'] ?? []);
 
     $m = $MR::nilai($pn['metodologi'] ?? []);
     $inheren = $pn['inheren'] ?? $MR::DEFAULT_INHEREN;
@@ -27,6 +28,7 @@
     // Helvetica bawaan DomPDF tidak memiliki ≤ ≥; karakter itu dicetak dengan DejaVu Sans
     $u  = fn($t) => str_replace(['≤', '≥'], ['<span class="dv">≤</span>', '<span class="dv">≥</span>'], e((string) $t));
     $ml = fn($t) => nl2br($u($t));
+    $isi = fn($t) => filled($t) ? $ml($t) : '-';
     $kotak = fn(bool $on) => '<span class="kotak">
 ' .
         ($on ? '&#9746;' : '&#9744;') .
@@ -348,6 +350,10 @@
     {{-- ================= A ================= --}}
     <h2 class="halaman-baru">A. INFORMASI ORGANISASI</h2>
     <table class="kv">
+        <tr>
+            <td class="k">Nama Pemerintah Daerah</td>
+            <td>{{ \App\Http\Controllers\RopaController::namaPemda($o) }}</td>
+        </tr>
         <tr>
             <td class="k">Nama Pengendali Data Pribadi</td>
             <td>{{ $o['nama_instansi'] }}</td>
@@ -724,15 +730,15 @@
     <table class="kv">
         <tr>
             <td class="k">Tanggal rekomendasi PPDP</td>
-            <td>{{ $tgl($rk['ppdp_tanggal']) }}</td>
+            <td>{{ $tgl(($rk['ppdp_tanggal'] ?? null)) }}</td>
         </tr>
         <tr>
             <td class="k">Saran/rekomendasi PPDP</td>
-            <td>{!! $ml($rk['ppdp_saran']) !!}</td>
+            <td>{!! $isi(($rk['ppdp_saran'] ?? null)) !!}</td>
         </tr>
         <tr>
             <td class="k">Tindak lanjut atas saran PPDP</td>
-            <td>{!! $ml($rk['ppdp_tindak_lanjut']) !!}</td>
+            <td>{!! $isi(($rk['ppdp_tindak_lanjut'] ?? null)) !!}</td>
         </tr>
         <tr>
             <td class="k">Jika salah satu kondisi berikut terpenuhi, dipertimbangkan untuk konsultasi dengan
@@ -748,22 +754,22 @@
         <tr>
             <td class="k">Konsultasi dengan Lembaga</td>
             <td>
-                {!! $kotak($rk['lembaga_konsultasi'] === 'ya') !!} Dilakukan &nbsp;&nbsp;
-                {!! $kotak($rk['lembaga_konsultasi'] === 'tidak') !!} Tidak dilakukan
+                {!! $kotak(($rk['lembaga_konsultasi'] ?? null) === 'ya') !!} Dilakukan &nbsp;&nbsp;
+                {!! $kotak(($rk['lembaga_konsultasi'] ?? null) === 'tidak') !!} Tidak dilakukan
             </td>
         </tr>
-        @if ($rk['lembaga_konsultasi'] === 'ya')
+        @if (($rk['lembaga_konsultasi'] ?? null) === 'ya')
             <tr>
                 <td class="k">Tanggal rekomendasi Lembaga</td>
-                <td>{{ $tgl($rk['lembaga_tanggal']) }}</td>
+                <td>{{ $tgl(($rk['lembaga_tanggal'] ?? null)) }}</td>
             </tr>
             <tr>
                 <td class="k">Saran/rekomendasi Lembaga</td>
-                <td>{!! $ml($rk['lembaga_saran']) !!}</td>
+                <td>{!! $isi(($rk['lembaga_saran'] ?? null)) !!}</td>
             </tr>
             <tr>
                 <td class="k">Tindak lanjut atas saran Lembaga</td>
-                <td>{!! $ml($rk['lembaga_tindak_lanjut']) !!}</td>
+                <td>{!! $isi(($rk['lembaga_tindak_lanjut'] ?? null)) !!}</td>
             </tr>
         @endif
     </table>
@@ -779,21 +785,21 @@
         </tr>
         <tr>
             <td>Kebutuhan dan Proporsionalitas</td>
-            <td>{!! $ml($ks['ringkasan']['kebutuhan']) !!}</td>
+            <td>{!! $isi(($ks['ringkasan']['kebutuhan'] ?? null)) !!}</td>
         </tr>
         <tr>
             <td>Risiko Inheren (Sebelum Mitigasi) Tertinggi</td>
-            <td>{!! $ml($ks['ringkasan']['inheren']) !!}</td>
+            <td>{!! $isi(($ks['ringkasan']['inheren'] ?? null)) !!}</td>
         </tr>
         <tr>
             <td>Risiko Residual (Setelah Mitigasi) Tertinggi</td>
-            <td>{!! $ml($ks['ringkasan']['residual']) !!}</td>
+            <td>{!! $isi(($ks['ringkasan']['residual'] ?? null)) !!}</td>
         </tr>
         <tr>
             <td>Efektivitas Langkah Mitigasi</td>
             <td>
                 @foreach ($labels['efektivitas'] as $key => $label)
-                    {!! $kotak($ks['efektivitas'] === $key) !!} {{ $label }}&nbsp;&nbsp;&nbsp;
+                    {!! $kotak(($ks['efektivitas'] ?? null) === $key) !!} {{ $label }}&nbsp;&nbsp;&nbsp;
                 @endforeach
             </td>
         </tr>
@@ -802,7 +808,7 @@
     <h3>2. Keputusan Akhir Pemrosesan</h3>
     <div class="pilihan">
         @foreach ($labels['keputusan_akhir'] as $key => $label)
-            <div>{!! $kotak($ks['keputusan_akhir'] === $key) !!} {{ $bagian($label) }}</div>
+            <div>{!! $kotak(($ks['keputusan_akhir'] ?? null) === $key) !!} {{ $bagian($label) }}</div>
         @endforeach
     </div>
 
@@ -834,7 +840,7 @@
         <table class="ttd">
             <tr>
                 <td style="width:50%">{!! $kolom('koordinator', 'Disusun & Diinventarisasi oleh,', 'Koordinator PPDP', $o['nama_instansi'] ?? '', $o['koordinator_nama'] ?? null) !!}</td>
-                <td style="width:50%">{!! $kolom('ppdp', 'Diverifikasi & Direkomendasikan oleh,', 'Pejabat Pelindung Data Pribadi (PPDP)', 'Pemerintah Provinsi Bali', $o['nama_ppdp'] ?? null) !!}</td>
+                <td style="width:50%">{!! $kolom('ppdp', 'Diverifikasi & Direkomendasikan oleh,', 'Pejabat Pelindung Data Pribadi (PPDP)', \App\Http\Controllers\RopaController::namaPemda($o), $o['nama_ppdp'] ?? null) !!}</td>
             </tr>
             <tr>
                 <td colspan="2" style="width:100%; padding-top:20pt">{!! $kolom('pengendali', 'Disetujui dan Disahkan oleh,', $o['jabatan_pengendali'] ?? '', 'selaku Pengendali Data Pribadi Perangkat Daerah', $o['nama_pengendali'] ?? null) !!}</td>

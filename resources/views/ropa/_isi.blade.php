@@ -74,6 +74,10 @@
 <h2 class="halaman-baru">II. INFORMASI ORGANISASI</h2>
 <table class="kv">
     <tr>
+        <td class="k">Nama Pemerintah Daerah</td>
+        <td>{{ \App\Http\Controllers\RopaController::namaPemda($o) }}</td>
+    </tr>
+    <tr>
         <td class="k">Nama Pengendali Data Pribadi</td>
         <td>{{ $o['nama_instansi'] }}</td>
     </tr>
@@ -423,7 +427,7 @@ $kolom = fn(string $k, string $peran, ?string $jabatan, ?string $instansi, ?stri
     <table class="ttd">
         <tr>
             <td style="width:50%">{!! $kolom('koordinator', 'Disusun & Diinventarisasi oleh,', 'Koordinator PPDP', $o['nama_instansi'] ?? '', $o['koordinator_nama'] ?? null) !!}</td>
-            <td style="width:50%">{!! $kolom('ppdp', 'Diverifikasi & Direkomendasikan oleh,', 'Pejabat Pelindung Data Pribadi (PPDP)', 'Pemerintah Provinsi Bali', $o['nama_ppdp'] ?? null) !!}</td>
+            <td style="width:50%">{!! $kolom('ppdp', 'Diverifikasi & Direkomendasikan oleh,', 'Pejabat Pelindung Data Pribadi (PPDP)', \App\Http\Controllers\RopaController::namaPemda($o), $o['nama_ppdp'] ?? null) !!}</td>
         </tr>
         <tr>
             <td colspan="2" style="width:100%; padding-top:20pt">{!! $kolom('pengendali', 'Disetujui dan Disahkan oleh,', $o['jabatan_pengendali'] ?? '', 'selaku Pengendali Data Pribadi Perangkat Daerah', $o['nama_pengendali'] ?? null) !!}</td>

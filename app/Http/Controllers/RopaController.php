@@ -212,6 +212,12 @@ class RopaController extends Controller
     }
 
     /** Kode referensi RoPA untuk DPIA, misalnya "ROPA-20261008-YVPPBM (Versi 1.1)". */
+    /** Nama Pemerintah Daerah untuk cetakan; sementara diisi "Nama Pemda" bila kosong. */
+    public static function namaPemda(array $organisasi): string
+    {
+        return filled($organisasi['nama_pemda'] ?? null) ? trim($organisasi['nama_pemda']) : 'Nama Pemda';
+    }
+
     public static function referensi(array $ropa): string
     {
         $versi = self::versiTerakhir($ropa);
@@ -502,6 +508,7 @@ class RopaController extends Controller
                 'riwayat.*.oleh'      => ['required', 'string', 'max:255'],
             ],
             'organisasi' => [
+                'nama_pemda'      => ['nullable', 'string', 'max:255'],
                 'nama_instansi'   => ['required', 'string', 'max:255'],
                 'alamat'          => ['required', 'string', 'max:1000'],
                 'telepon'         => ['nullable', 'required_without:email', 'regex:/^[0-9+()\-\s]{6,30}$/'],
@@ -647,6 +654,7 @@ class RopaController extends Controller
             'riwayat.*.tanggal'     => 'Tanggal perubahan',
             'riwayat.*.deskripsi'   => 'Deskripsi perubahan',
             'riwayat.*.oleh'        => 'Disusun/direvisi oleh',
+            'nama_pemda'            => 'Nama Pemerintah Daerah',
             'nama_instansi'         => 'Nama Pengendali Data Pribadi (instansi)',
             'alamat'                => 'Alamat kantor',
             'telepon'               => 'Nomor telepon resmi',

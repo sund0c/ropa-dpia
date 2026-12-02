@@ -22,6 +22,7 @@ class DpiaStatus
         // Semua tab (kecuali yang otomatis dari RoPA) sudah pernah disimpan
         foreach (DpiaController::TABS as $key => $label) {
             if (in_array($key, DpiaController::TABS_OTOMATIS, true)) continue;
+            if (! DpiaController::tabWajib($key)) continue;
             if (! isset($dpia[$key])) $m[] = "$label belum disimpan.";
         }
 

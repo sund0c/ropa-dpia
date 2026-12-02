@@ -1,3 +1,6 @@
+<x-field name="nama_pemda" label="Nama Pemerintah Daerah" :value="$d['nama_pemda'] ?? null"
+    hint="Contoh : Pemerintah Provinsi Bali" />
+
 <x-field name="nama_instansi" label="Nama Pengendali Data Pribadi" :value="$d['nama_instansi'] ?? null" required
     hint="Nama Instansi/Organisasi/Perusahaan" />
 

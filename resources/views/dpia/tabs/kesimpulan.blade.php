@@ -2,6 +2,7 @@
     $MR = \App\Support\MetodologiRisiko::class;
     $h  = \App\Support\RingkasanDpia::hitung($dpia);
     $u  = \App\Support\RingkasanDpia::usulan($h);
+    $wajib = \App\Http\Controllers\DpiaController::tabWajib('kesimpulan');
 
     $hasOld    = session()->hasOldInput();
     $ringkasan = $hasOld ? (array) old('ringkasan', []) : ($d['ringkasan'] ?? []);
@@ -18,6 +19,10 @@
     $namaLevel      = fn ($r) => $r ? $MR::KATEGORI[$r['level']]['nama'] : null;
 @endphp
 
+@unless ($wajib)
+    <div class="alert warn">Sementara (tahap review): Tab IX boleh dikosongkan atau belum disimpan; DPIA tetap dapat diekspor ke PDF.</div>
+@endunless
+
 {{-- 1 --}}
 <div class="bar-default" style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap">
     <h3 class="sub" style="margin:0; border:0; flex:1">1. Ringkasan Penilaian</h3>
@@ -32,7 +37,7 @@
 <div class="tabel-wrap">
     <table class="tabel-form">
         <thead>
-            <tr><th style="width:32%">Aspek</th><th>Kesimpulan <span class="req">*</span></th></tr>
+            <tr><th style="width:32%">Aspek</th><th>Kesimpulan @if ($wajib)<span class="req">*</span>@endif</th></tr>
         </thead>
         <tbody>
             @foreach ($aspek as $key => $label)
@@ -68,7 +73,7 @@
 </div>
 
 {{-- 2 --}}
-<h3 class="sub">2. Keputusan Akhir Pemrosesan <span class="req">*</span></h3>
+<h3 class="sub">2. Keputusan Akhir Pemrosesan @if ($wajib)<span class="req">*</span>@endif</h3>
 <div class="checks">
     @foreach ($options['keputusan_akhir'] as $key => $label)
         <label class="check">
