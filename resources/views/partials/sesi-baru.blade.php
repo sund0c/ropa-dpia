@@ -8,7 +8,7 @@
     </p>
     <p class="hint">Pastikan PDF yang diperlukan sudah diunduh sebelum melanjutkan.</p>
 
-    <form method="POST" action="{{ route('session.reset') }}">
+    <form method="POST" action="{{ route('session.reset') }}" data-aksi="sesi-baru">
         @csrf
         <div class="actions">
             <button type="button" class="secondary" data-close-dialog>Batal</button>

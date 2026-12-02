@@ -1,16 +1,18 @@
 <div class="data-json">
-    @if (filled(session('ropa.nomor')))
-        <a class="btn-garis" href="{{ route('data.ekspor') }}">⬇ Ekspor data (JSON)</a>
-    @endif
+    {{-- Versi offline: tombol diatur oleh JavaScript (data-ekspor) --}}
+    <a class="btn-garis" href="{{ route('data.ekspor') }}" data-ekspor @if (! empty($offline) || blank(session('ropa.nomor'))) hidden @endif>⬇ Ekspor data (JSON)</a>
     <button type="button" class="secondary" data-open-dialog="dialog-impor">⬆ Impor data (JSON)</button>
     <button type="button" class="btn-oranye" data-open-dialog="dialog-contoh">⬆ Impor contoh data</button>
+    @if (empty($offline))
+        <a class="btn-garis" href="{{ route('offline.unduh') }}" title="Satu file HTML untuk mengisi RoPA tanpa internet">⬇ Unduh versi offline (HTML)</a>
+    @endif
 </div>
 <small class="hint">
     Simpan file ekspor untuk melanjutkan pengisian di lain waktu. File tidak terenkripsi, jadi simpan di tempat yang aman.
 </small>
 
 <dialog id="dialog-impor" class="dialog">
-    <form method="POST" action="{{ route('data.impor') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('data.impor') }}" enctype="multipart/form-data" data-aksi="impor">
         @csrf
         <h3 style="margin-top:0">Impor Data RoPA &amp; DPIA</h3>
         <p>
@@ -41,7 +43,7 @@
 </dialog>
 
 <dialog id="dialog-contoh" class="dialog">
-    <form method="POST" action="{{ route('data.impor-contoh') }}">
+    <form method="POST" action="{{ route('data.impor-contoh') }}" data-aksi="impor-contoh">
         @csrf
         <h3 style="margin-top:0">Impor Contoh Data</h3>
         <p>

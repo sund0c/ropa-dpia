@@ -25,6 +25,11 @@ use Illuminate\Support\Facades\Route;
 // =====================================================================
 Route::get('/', fn() => view('beranda'))->name('beranda');
 
+// Versi offline RoPA & DPIA (satu file HTML, dibangkitkan dari form & aturan yang sama)
+Route::get('/ropa-dpia/offline', [\App\Http\Controllers\OfflineController::class, 'unduh'])
+    ->middleware('throttle:20,1')
+    ->name('offline.unduh');
+
 // =====================================================================
 //  MODUL B — RoPA & DPIA
 // =====================================================================

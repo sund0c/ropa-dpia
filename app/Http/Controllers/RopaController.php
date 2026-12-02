@@ -702,6 +702,32 @@ class RopaController extends Controller
         ];
     }
 
+    /** Penanda pengganti "jenis data yang dicentang" pada aturan Tab IV (diisi validator offline saat dijalankan). */
+    public const OFFLINE_DIPILIH = '__dipilih__';
+
+    /**
+     * Spesifikasi validasi untuk versi offline: aturan setiap tab (diserialisasi), pesan, nama atribut,
+     * daftar yang dibersihkan sebelum validasi, dan nilai default. Diambil langsung dari controller ini
+     * sehingga versi offline selalu memakai aturan yang sama dengan aplikasi.
+     */
+    public function spesifikasiOffline(): array
+    {
+        $rules = [];
+        foreach (array_keys(self::TABS) as $tab) {
+            $req = Request::create('/', 'POST', $tab === 'pemetaan' ? ['jenis_umum' => [self::OFFLINE_DIPILIH]] : []);
+            $rules[$tab] = \App\Support\AturanOffline::serialisasi($this->rules($tab, $req));
+        }
+
+        return [
+            'rules'       => $rules,
+            'messages'    => $this->messages(),
+            'attributes'  => $this->attributes(),
+            'list_fields' => self::LIST_FIELDS,
+            'row_fields'  => self::ROW_FIELDS,
+            'defaults'    => self::DEFAULTS,
+        ];
+    }
+
     /**
      * Nomor RoPA baru: ROPA-YYYYMMDD-XXXXXX. Enam karakter acak kriptografis dari 32 karakter
      * (tanpa 0/O dan 1/I agar tidak tertukar saat dibaca), sekitar 1 miliar kemungkinan per hari,

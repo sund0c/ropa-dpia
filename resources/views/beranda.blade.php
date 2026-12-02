@@ -235,6 +235,11 @@
                 <span class="panah">→</span>
             </a>
         </nav>
+
+        <p style="margin:1.25rem 0 0; text-align:center; font-size:.85rem; color:#6b7280">
+            Perlu bekerja tanpa internet?
+            <a href="{{ route('offline.unduh') }}" style="color:#1e40af">Unduh versi offline RoPA &amp; DPIA (HTML)</a>
+        </p>
     </main>
 </body>
 
