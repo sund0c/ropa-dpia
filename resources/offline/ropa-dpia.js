@@ -109,6 +109,16 @@
             return akhir ? akhir.versi : null;
         },
         namaPemda: (o) => (filled(o?.nama_pemda) ? String(o.nama_pemda).trim() : 'Nama Pemda'),
+        /** RopaController::keteranganJenis() / labelJenis() */
+        keteranganJenis(p, jenis) {
+            const f = K.keterangan_jenis[jenis];
+            return f && filled(p?.[f]) ? String(p[f]).trim() : null;
+        },
+        labelJenis(jenis, p) {
+            const label = S.labels.jenis[jenis] ?? jenis;
+            const ket = R.keteranganJenis(p, jenis);
+            return ket === null ? label : label + ': ' + ket;
+        },
         penerima(p) {
             const transfer = [];
             const pengungkapan = [...(isArr(p.pengungkapan) ? p.pengungkapan : Object.values(p.pengungkapan || {}))];
@@ -450,6 +460,9 @@
             const sp = (isArr(d.jenis_spesifik) ? d.jenis_spesifik : []).filter((x) => x !== 'anak');
             if (['1', 1, true, 'true', 'on', 'yes'].includes(d.data_anak)) sp.push('anak');
             d.jenis_spesifik = sp;
+            // buangKeteranganJenis()
+            const dipilih = [...(isArr(d.jenis_umum) ? d.jenis_umum : []), ...sp];
+            for (const [jenis, f] of Object.entries(K.keterangan_jenis)) if (!dipilih.includes(jenis)) delete d[f];
         }
         if (tab === 'siklus' && 'pengamanan' in d && !Object.keys(K.kelompok_pengamanan).some((k) => `pengamanan_${k}` in d)) {
             const h = R.kelompokkan(isArr(d.pengamanan) ? d.pengamanan : []);
@@ -868,8 +881,8 @@
     ${tr('Melibatkan kelompok rentan (disabilitas, lansia dan lainnya)', yaTidak(p.kelompok_rentan) + (ya(p.kelompok_rentan) && filled(p.kelompok_rentan_keterangan) ? '. ' + ml(p.kelompok_rentan_keterangan) : ''))}
     ${tr('Melibatkan Data Pribadi Anak', yaTidak(p.data_anak) + (ya(p.data_anak) && filled(p.data_anak_keterangan) ? '. ' + ml(p.data_anak_keterangan) : ''))}
     ${tr('Estimasi Jumlah Subjek Data', angkaId(p.estimasi_subjek) + ' orang')}
-    ${tr('Jenis Data Pribadi Umum<br><span style="font-weight:normal">(Pasal 4 ayat (3) UU PDP)</span>', filled(p.jenis_umum) ? `<ul>${li(p.jenis_umum, (k) => e(L.jenis_umum[k] ?? k))}</ul>` : '-')}
-    ${tr('Jenis Data Pribadi Spesifik<br><span style="font-weight:normal">(Pasal 4 ayat (2) UU PDP)</span>', filled(p.jenis_spesifik) ? `<ul>${li(p.jenis_spesifik, (k) => e(L.jenis_spesifik[k] ?? k))}</ul>` : 'Tidak ada')}
+    ${tr('Jenis Data Pribadi Umum<br><span style="font-weight:normal">(Pasal 4 ayat (3) UU PDP)</span>', filled(p.jenis_umum) ? `<ul>${li(p.jenis_umum, (k) => e(R.labelJenis(k, p)))}</ul>` : '-')}
+    ${tr('Jenis Data Pribadi Spesifik<br><span style="font-weight:normal">(Pasal 4 ayat (2) UU PDP)</span>', filled(p.jenis_spesifik) ? `<ul>${li(p.jenis_spesifik, (k) => e(R.labelJenis(k, p)))}</ul>` : 'Tidak ada')}
 </table>
 
 <h3>Sumber Pengumpulan &amp; Lokasi Penyimpanan Data</h3>

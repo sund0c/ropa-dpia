@@ -454,7 +454,7 @@
     @else
         <ul>
             @foreach ($p['jenis_spesifik'] as $k)
-                <li>{{ $labels['jenis_spesifik'][$k] ?? $k }}</li>
+                <li>{{ \App\Http\Controllers\RopaController::labelJenis($k, $p) }}</li>
             @endforeach
         </ul>
     @endif
@@ -465,7 +465,7 @@
     @else
         <ul>
             @foreach ($p['jenis_umum'] as $k)
-                <li>{{ $labels['jenis_umum'][$k] ?? $k }}</li>
+                <li>{{ \App\Http\Controllers\RopaController::labelJenis($k, $p) }}</li>
             @endforeach
         </ul>
     @endif

@@ -13,6 +13,12 @@
     ]);
     $semuaJenis = $options['jenis_umum'] + $options['jenis_spesifik'];
     $dataAnak = (bool) $pick('data_anak', false);
+
+    // Keterangan untuk jenis data tertentu (RopaController::KETERANGAN_JENIS), tampil bila dicentang
+    $ketJenis = [
+        'kombinasi' => ['Keterangan data yang dimaksud', 'Contoh: KTP (NIK, nama, alamat, tempat/tanggal lahir) dan Kartu Keluarga'],
+        'lainnya'   => ['Keterangan data yang dimaksud', 'Sebutkan jenis data dan peraturan perundang-undangan yang mengaturnya'],
+    ];
 @endphp
 
 <x-repeater name="kategori_subjek" label="Kategori Subjek Data" :items="$d['kategori_subjek'] ?? []" required hint="Satu kategori satu isian."
@@ -50,9 +56,13 @@
         @foreach ($options['jenis_umum'] as $key => $label)
             <label class="check">
                 <input type="checkbox" name="jenis_umum[]" value="{{ $key }}" data-jenis
+                    @if (isset($ketJenis[$key])) data-ket-toggle="{{ $key }}" @endif
                     @checked(in_array($key, $jenisUmum, true))>
                 {{ $label }}
             </label>
+            @isset($ketJenis[$key])
+                @include('ropa.tabs._keterangan-jenis', ['jenis' => $key, 'aktif' => in_array($key, $jenisUmum, true)])
+            @endisset
         @endforeach
     </div>
 </fieldset>
@@ -74,9 +84,13 @@
             @else
                 <label class="check">
                     <input type="checkbox" name="jenis_spesifik[]" value="{{ $key }}" data-jenis
+                        @if (isset($ketJenis[$key])) data-ket-toggle="{{ $key }}" @endif
                         @checked(in_array($key, $jenisSpesifik, true))>
                     {{ $label }}
                 </label>
+                @isset($ketJenis[$key])
+                    @include('ropa.tabs._keterangan-jenis', ['jenis' => $key, 'aktif' => in_array($key, $jenisSpesifik, true)])
+                @endisset
             @endif
         @endforeach
     </div>
@@ -149,7 +163,7 @@
     @enderror
 </div>
 <script>
-    // Mekanisme/Keterangan muncul bila kotak kelompok rentan / data anak dicentang
+    // Mekanisme/Keterangan muncul bila kotaknya dicentang (kelompok rentan, data anak, jenis data tertentu)
     document.querySelectorAll('[data-ket-toggle]').forEach(cb => {
         const box = document.querySelector(`[data-ket-for="${cb.dataset.ketToggle}"]`);
         const sync = () => { if (box) box.hidden = ! cb.checked; };

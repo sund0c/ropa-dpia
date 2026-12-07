@@ -1,4 +1,5 @@
-<x-field name="nama_aktivitas" label="Nama Aktivitas Pemrosesan" :value="$d['nama_aktivitas'] ?? null" required />
+<x-field name="nama_aktivitas" label="Nama Aktivitas Pemrosesan" :value="$d['nama_aktivitas'] ?? null" required
+    hint="Contoh : Pendaftaran dan Permintaan Informasi pada PPID" />
 
 <x-repeater name="tahapan" label="Deskripsi Aktivitas Pemrosesan" :items="$d['tahapan'] ?? []" required
     hint="Masukkan seluruh tahapan aktivitas yang dilakukan. Satu tahapan satu isian."

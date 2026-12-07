@@ -78,6 +78,7 @@
             "jenis_spesifik": [
                 "anak"
             ],
+            "kombinasi_keterangan": "KTP (NIK, nama, alamat, tempat/tanggal lahir) yang dilampirkan pemohon untuk verifikasi identitas",
             "transfer": [],
             "pengungkapan": [],
             "kelompok_rentan": "1",

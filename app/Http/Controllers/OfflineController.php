@@ -39,6 +39,7 @@ class OfflineController extends Controller
                 'indikator_hak'       => RopaController::INDIKATOR_HAK,
                 'kelompok_pengamanan' => RopaController::KELOMPOK_PENGAMANAN,
                 'field_koordinator'   => RopaController::FIELD_KOORDINATOR,
+                'keterangan_jenis'    => RopaController::KETERANGAN_JENIS,
                 'offline_dipilih'     => RopaController::OFFLINE_DIPILIH,
                 'tte_maks_kb'         => LabelTte::MAKS_KB,
             ],

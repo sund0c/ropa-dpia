@@ -68,6 +68,15 @@ class RopaController extends Controller
         'lainnya'   => 'Data lainnya sesuai dengan ketentuan peraturan perundang-undangan',
     ];
 
+    /**
+     * Jenis data yang memerlukan keterangan (Tab IV): kunci jenis → nama isian keterangan.
+     * Keterangan hanya disimpan bila jenis tersebut dicentang.
+     */
+    public const KETERANGAN_JENIS = [
+        'kombinasi' => 'kombinasi_keterangan',
+        'lainnya'   => 'spesifik_lainnya_keterangan',
+    ];
+
     public const PERAN_PENERIMA = [
         'pengendali'         => 'Pengendali',
         'pengendali_bersama' => 'Pengendali Bersama',
@@ -213,6 +222,21 @@ class RopaController extends Controller
 
     /** Kode referensi RoPA untuk DPIA, misalnya "ROPA-20261008-YVPPBM (Versi 1.1)". */
     /** Nama Pemerintah Daerah untuk cetakan; sementara diisi "Nama Pemda" bila kosong. */
+    /** Keterangan jenis data (mis. "KTP" untuk data kombinasi) bila diisi; null bila tidak ada. */
+    public static function keteranganJenis(array $pemetaan, string $jenis): ?string
+    {
+        $field = self::KETERANGAN_JENIS[$jenis] ?? null;
+        return $field && filled($pemetaan[$field] ?? null) ? trim($pemetaan[$field]) : null;
+    }
+
+    /** Label jenis data untuk cetakan, ditambah keterangannya bila ada: "Label: keterangan". */
+    public static function labelJenis(string $jenis, array $pemetaan): string
+    {
+        $label = (self::JENIS_DATA_UMUM + self::JENIS_DATA_SPESIFIK)[$jenis] ?? $jenis;
+        $ket = self::keteranganJenis($pemetaan, $jenis);
+        return $ket === null ? $label : $label . ': ' . $ket;
+    }
+
     public static function namaPemda(array $organisasi): string
     {
         return filled($organisasi['nama_pemda'] ?? null) ? trim($organisasi['nama_pemda']) : 'Nama Pemda';
@@ -268,7 +292,10 @@ class RopaController extends Controller
 
         if ($tab === 'pemetaan') $this->pindahTransferLama($request);
         $this->cleanLists($request);
-        if ($tab === 'pemetaan') $this->syncDataAnak($request);
+        if ($tab === 'pemetaan') {
+            $this->syncDataAnak($request);
+            $this->buangKeteranganJenis($request);
+        }
         if ($tab === 'siklus')   $this->pecahPengamananLama($request);
         if ($tab === 'risiko') {
             // Indikator otomatis tidak disimpan dari pilihan manual (data lama/impor bisa memuatnya)
@@ -483,6 +510,17 @@ class RopaController extends Controller
     }
 
     /** "Data anak" (data spesifik) selalu mengikuti isian "Pemrosesan melibatkan Data Pribadi Anak". */
+    /** Keterangan jenis data hanya disimpan bila jenisnya dicentang (lihat KETERANGAN_JENIS). */
+    private function buangKeteranganJenis(Request $request): void
+    {
+        $dipilih = array_merge((array) $request->input('jenis_umum', []), (array) $request->input('jenis_spesifik', []));
+        foreach (self::KETERANGAN_JENIS as $jenis => $field) {
+            if (! in_array($jenis, $dipilih, true)) {
+                $request->offsetUnset($field);
+            }
+        }
+    }
+
     private function syncDataAnak(Request $request): void
     {
         $spesifik = array_values(array_diff((array) $request->input('jenis_spesifik', []), ['anak']));
@@ -581,6 +619,8 @@ class RopaController extends Controller
             'jenis_umum.*'            => ['string', Rule::in(array_keys(self::JENIS_DATA_UMUM))],
             'jenis_spesifik'          => ['nullable', 'array', 'required_without:jenis_umum'],
             'jenis_spesifik.*'        => ['string', Rule::in(array_keys(self::JENIS_DATA_SPESIFIK))],
+            'kombinasi_keterangan'        => ['nullable', 'string', 'max:2000'],
+            'spesifik_lainnya_keterangan' => ['nullable', 'string', 'max:2000'],
             'pengumpulan'             => ['required', 'array', 'max:30'],
             'pengumpulan.*.sumber'    => ['required', 'string', 'max:255'],
             'pengumpulan.*.lokasi'    => ['required', 'string', 'max:255'],
@@ -682,6 +722,8 @@ class RopaController extends Controller
             'transfer.*.negara'    => 'Negara tujuan',
             'kelompok_rentan_keterangan' => 'Mekanisme/Keterangan kelompok rentan',
             'data_anak_keterangan'       => 'Mekanisme/Keterangan data anak',
+            'kombinasi_keterangan'        => 'Keterangan data pribadi yang dikombinasikan',
+            'spesifik_lainnya_keterangan' => 'Keterangan data spesifik lainnya',
             'pengungkapan.*.organisasi' => 'Organisasi penerima',
             'pengungkapan.*.kontak'     => 'Kontak/PIC penerima',
             'pengungkapan.*.tujuan'     => 'Tujuan pengiriman',

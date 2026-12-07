@@ -49,6 +49,9 @@
         @foreach ($options['jenis_spesifik'] as $key => $label)
             <label class="check">
                 <input type="checkbox" disabled @checked(in_array($key, (array) ($p['jenis_spesifik'] ?? []), true))> {{ $label }}
+                @if (in_array($key, (array) ($p['jenis_spesifik'] ?? []), true) && ($ketJ = \App\Http\Controllers\RopaController::keteranganJenis($p, $key)))
+                    <small class="hint">({{ $ketJ }})</small>
+                @endif
             </label>
         @endforeach
     </div>
@@ -60,6 +63,9 @@
         @foreach ($options['jenis_umum'] as $key => $label)
             <label class="check">
                 <input type="checkbox" disabled @checked(in_array($key, (array) ($p['jenis_umum'] ?? []), true))> {{ $label }}
+                @if (in_array($key, (array) ($p['jenis_umum'] ?? []), true) && ($ketJ = \App\Http\Controllers\RopaController::keteranganJenis($p, $key)))
+                    <small class="hint">({{ $ketJ }})</small>
+                @endif
             </label>
         @endforeach
     </div>

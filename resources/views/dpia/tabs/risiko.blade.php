@@ -6,7 +6,7 @@
 
     // Isian awal untuk indikator data spesifik: daftar jenis data spesifik dari RoPA Tab IV
     $spesifik = collect($ropa['pemetaan']['jenis_spesifik'] ?? [])
-        ->map(fn ($k) => \App\Http\Controllers\RopaController::JENIS_DATA_SPESIFIK[$k] ?? $k)
+        ->map(fn ($k) => \App\Http\Controllers\RopaController::labelJenis($k, $ropa['pemetaan'] ?? []))
         ->implode(', ');
     // Isian awal untuk indikator pembatasan hak: daftar hak yang tidak dicentang di RoPA Tab V
     $hakKurang = collect(\App\Support\RopaStatus::hakTidakDifasilitasi($ropa))

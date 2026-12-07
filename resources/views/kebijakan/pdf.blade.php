@@ -89,10 +89,10 @@
 <table>
     <tr><th style="width:62%">Jenis data</th><th>Kategori menurut UU PDP</th></tr>
     @foreach ($umum as $k)
-        <tr><td>{{ $labels['jenis_umum'][$k] ?? $k }}</td><td>Umum (Pasal 4 ayat 3)</td></tr>
+        <tr><td>{{ \App\Http\Controllers\RopaController::labelJenis($k, $p) }}</td><td>Umum (Pasal 4 ayat 3)</td></tr>
     @endforeach
     @foreach ($spesifik as $k)
-        <tr><td>{{ $labels['jenis_spesifik'][$k] ?? $k }}</td><td>Spesifik (Pasal 4 ayat 2)</td></tr>
+        <tr><td>{{ \App\Http\Controllers\RopaController::labelJenis($k, $p) }}</td><td>Spesifik (Pasal 4 ayat 2)</td></tr>
     @endforeach
 </table>
 <p><strong>Sumber data.</strong> Data diperoleh dari:</p>
