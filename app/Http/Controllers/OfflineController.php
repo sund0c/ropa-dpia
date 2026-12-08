@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\LabelTte;
+use App\Support\MetodologiRisiko;
 use App\Support\Negara;
 
 /**
@@ -14,6 +15,12 @@ class OfflineController extends Controller
     /** Berkas yang menentukan isi versi offline (untuk penanda versi). */
     private const SUMBER = [
         'app/Http/Controllers/RopaController.php',
+        'app/Http/Controllers/DpiaController.php',
+        'app/Support/MetodologiRisiko.php',
+        'app/Support/RingkasanDpia.php',
+        'app/Support/DpiaStatus.php',
+        'resources/views/dpia',
+        'resources/views/kebijakan',
         'app/Http/Controllers/OfflineController.php',
         'resources/offline',
         'resources/views/ropa',
@@ -49,11 +56,42 @@ class OfflineController extends Controller
                 'lang' => trans('validation', [], 'en'),
             ],
             'contoh' => json_decode((string) file_get_contents(resource_path('data/contoh-ropa-dpia.json')), true),
+            'hak_singkat' => RopaController::HAK_SINGKAT,
+            'dpia' => [
+                'tabs'     => DpiaController::TABS,
+                'otomatis' => DpiaController::TABS_OTOMATIS,
+                'opsional' => DpiaController::TABS_OPSIONAL,
+                'options'  => [
+                    'status'            => DpiaController::STATUS_DOKUMEN,
+                    'risiko'            => RopaController::INDIKATOR_RISIKO,
+                    'peran'             => DpiaController::PERAN_PIHAK,
+                    'lokasi'            => DpiaController::LOKASI_PIHAK,
+                    'jenis_umum'        => RopaController::JENIS_DATA_UMUM,
+                    'jenis_spesifik'    => RopaController::JENIS_DATA_SPESIFIK,
+                    'penilaian'         => DpiaController::PENILAIAN,
+                    'jawaban'           => DpiaController::JAWABAN,
+                    'status_kontrol'    => DpiaController::STATUS_KONTROL,
+                    'jenis_kontrol'     => DpiaController::JENIS_KONTROL,
+                    'keputusan'         => DpiaController::KEPUTUSAN,
+                    'status_penanganan' => DpiaController::STATUS_PENANGANAN,
+                    'efektivitas'       => DpiaController::EFEKTIVITAS,
+                    'keputusan_akhir'   => DpiaController::KEPUTUSAN_AKHIR,
+                ],
+                'mr' => [
+                    'kategori'        => MetodologiRisiko::KATEGORI,
+                    'teks_putih'      => MetodologiRisiko::TEKS_PUTIH,
+                    'siklus'          => MetodologiRisiko::SIKLUS,
+                    'default_inheren' => MetodologiRisiko::DEFAULT_INHEREN,
+                    'default'         => MetodologiRisiko::DEFAULT,
+                ],
+                'validasi' => app(DpiaController::class)->spesifikasiOffline(),
+            ],
         ];
 
         $html = view('offline.ropa-dpia', [
             'spek'    => $spek,
             'tabs'    => RopaController::TABS,
+            'dpiaTabs' => DpiaController::TABS,
             'tab'     => null,
             'options' => [
                 'dasar'          => RopaController::DASAR_PEMROSESAN,
@@ -65,7 +103,12 @@ class OfflineController extends Controller
                 'risiko'         => RopaController::INDIKATOR_RISIKO,
                 'status'         => DpiaController::STATUS_DOKUMEN,
             ],
-            'mesin' => file_get_contents(resource_path('offline/ropa-dpia.js')),
+            // Mesin RoPA + DPIA dalam satu lingkup (DPIA disisipkan pada penanda)
+            'mesin' => str_replace(
+                '/* @dpia */',
+                (string) file_get_contents(resource_path('offline/dpia.js')),
+                (string) file_get_contents(resource_path('offline/ropa-dpia.js'))
+            ),
         ])->render();
 
         // File ini dibagikan ke banyak orang: buang token CSRF sesi pengunduh dari form bawaan partial

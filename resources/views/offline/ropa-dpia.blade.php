@@ -36,6 +36,7 @@
 
             <div data-pesan></div>
 
+            <section data-modul="ropa">
             <h1>Record of Processing Activities (RoPA)</h1>
 
             <div class="meta">
@@ -61,8 +62,11 @@
 
                     <div class="actions">
                         <button type="submit">Simpan tab ini</button>
+                        {{-- Sama dengan ropa/form: Kebijakan Privasi + (Lanjut ke DPIA bila wajib DPIA, selain itu Export PDF) --}}
                         <span data-aksi-lengkap hidden style="display:inline-flex;gap:.5rem;flex-wrap:wrap">
-                            <button type="button" class="btn-hijau" data-open-dialog="dialog-pdf">Export PDF</button>
+                            <button type="button" class="btn-garis" data-kebijakan>Kebijakan Privasi</button>
+                            <a class="btn" href="#dpia/dokumen" data-ke-dpia>Lanjut ke DPIA →</a>
+                            <button type="button" class="btn-hijau" data-open-dialog="dialog-pdf" data-export-ropa>Export PDF</button>
                         </span>
                     </div>
                 </form>
@@ -81,6 +85,63 @@
                     <div class="field">
                         <label for="pdf-tanggal">Tanggal pengesahan <span class="req">*</span></label>
                         <input id="pdf-tanggal" name="tanggal" type="date" required>
+                    </div>
+                    @include('partials.pilihan-tte', ['ropa' => []])
+                    <p class="alert err" data-galat-pdf hidden></p>
+                    <p class="hint">
+                        PDF dibuat melalui jendela cetak browser: pilih <strong>Simpan sebagai PDF</strong> /
+                        <strong>Save as PDF</strong>, ukuran kertas A4, dan biarkan opsi <em>Headers and footers</em> tidak dicentang.
+                    </p>
+                    <div class="actions">
+                        <button type="button" class="secondary" data-close-dialog>Batal</button>
+                        <button type="submit">Cetak PDF</button>
+                    </div>
+                </form>
+            </dialog>
+
+            </section>
+
+            {{-- ============ DPIA (isi tab dirender oleh resources/offline/dpia.js) ============ --}}
+            <section data-modul="dpia" hidden>
+                <h1>Data Protection Impact Assessment (DPIA)</h1>
+                <div class="meta">
+                    <strong>Kode Dokumen:</strong> <span data-dpia-kode></span><br>
+                    <strong>Referensi RoPA:</strong> <span data-dpia-referensi></span><br>
+                    <strong>Terakhir diperbarui:</strong> <span data-dpia-diperbarui></span>
+                </div>
+                <nav class="tabs">
+                    @foreach ($dpiaTabs as $key => $label)
+                        <a href="#dpia/{{ $key }}" data-dpia-tab="{{ $key }}">{{ $label }}</a>
+                    @endforeach
+                </nav>
+                <div data-dpia-galat-atas></div>
+                <div data-dpia-panel></div>
+                <div class="status-dpia" data-status-dpia></div>
+                <p style="margin-top:1.5rem"><a href="#dokumen" data-ke-ropa>← Kembali ke RoPA</a></p>
+            </section>
+
+            <dialog id="dialog-pdf-dpia" class="dialog">
+                <form data-aksi="pdf-dpia" novalidate>
+                    <h3 style="margin-top:0">Pengesahan Dokumen</h3>
+                    <p class="hint">Data ini hanya dipakai untuk cetakan ini dan tidak disimpan.</p>
+
+                    <fieldset class="field">
+                        <legend>Dokumen yang dicetak <span class="req">*</span></legend>
+                        <div class="radios">
+                            <label class="check"><input type="radio" name="cakupan" value="ropa" required> RoPA saja</label>
+                            <label class="check"><input type="radio" name="cakupan" value="dpia"> DPIA saja</label>
+                            <label class="check"><input type="radio" name="cakupan" value="keduanya" checked> RoPA dan DPIA</label>
+                        </div>
+                        <small class="hint">RoPA dan DPIA: RoPA dicetak lebih dulu, disusul DPIA dalam satu file PDF.</small>
+                    </fieldset>
+
+                    <div class="field">
+                        <label for="dpia-lokasi">Lokasi <span class="req">*</span></label>
+                        <input id="dpia-lokasi" name="lokasi" required maxlength="100" placeholder="Contoh: Denpasar">
+                    </div>
+                    <div class="field">
+                        <label for="dpia-tanggal">Tanggal <span class="req">*</span></label>
+                        <input id="dpia-tanggal" name="tanggal" type="date" required>
                     </div>
                     @include('partials.pilihan-tte', ['ropa' => []])
                     <p class="alert err" data-galat-pdf hidden></p>
@@ -133,6 +194,8 @@
     </dialog>
 
     <template id="pdf-css-ropa">@include('ropa._css')</template>
+    <template id="pdf-css-dpia">@include('dpia._css')</template>
+    <template id="pdf-css-kebijakan">@include('kebijakan._css')</template>
 
     <script type="application/json" id="spek">{!! json_encode($spek, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
     <script>

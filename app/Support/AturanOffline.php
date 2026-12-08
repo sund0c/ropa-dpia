@@ -16,7 +16,7 @@ class AturanOffline
     public const DIDUKUNG = [
         'required', 'required_without', 'required_if', 'nullable', 'exclude_unless', 'string', 'array',
         'boolean', 'integer', 'numeric', 'min', 'max', 'between', 'in', 'email', 'regex', 'date_format',
-        'after', 'after_or_equal', 'before', 'before_or_equal', 'accepted', 'distinct',
+        'after', 'after_or_equal', 'before', 'before_or_equal', 'accepted', 'distinct', 'gt',
     ];
 
     public static function serialisasi(array $rules): array

@@ -182,6 +182,8 @@
         return [m[1], ...[...m[2].matchAll(/\[([^\]]*)\]/g)].map((x) => x[1])];
     }
     const segIndeks = (s) => /^\d+$/.test(s) || /^__\w+__$/.test(s);
+    /** Segmen angka yang merupakan KUNCI, bukan nomor baris: metodologi DPIA (1–5) dan ID risiko setelah kontrol/residual. */
+    const kunciLiteral = (jalur) => jalur[0] === 'metodologi' || (jalur.length === 1 && (jalur[0] === 'kontrol' || jalur[0] === 'residual'));
 
     /** Jalur data setiap elemen bernama. Indeks baris diubah menjadi posisi (urutan di halaman). */
     function petaElemen(form, ikutkan) {
@@ -202,7 +204,7 @@
                     const n = dorong.get(pre) || 0;
                     dorong.set(pre, n + 1);
                     jalur.push(String(n));
-                } else if (i > 0 && segIndeks(s)) {
+                } else if (i > 0 && segIndeks(s) && !kunciLiteral(jalur)) {
                     if (!posisi.has(pre)) posisi.set(pre, new Map());
                     const m = posisi.get(pre);
                     if (!m.has(s)) m.set(s, m.size);
@@ -238,13 +240,15 @@
         const peta = new Map();
         const daftar = petaElemen(form, (el) => !el.disabled && (!['checkbox', 'radio'].includes(el.type) || el.checked));
         for (const { el, jalur, anggota } of daftar) {
+            // Saat form dikirim, browser mengubah setiap baris baru menjadi CRLF; disamakan agar data identik dengan server
+            const nilai = el.value.replace(/\r\n|\r|\n/g, '\r\n');
             if (anggota) {
                 const arr = ambil(data, jalur);
                 const idx = isArr(arr) ? arr.length : 0;
-                setJalur(data, jalur, el.value, true);
+                setJalur(data, jalur, nilai, true);
                 if (!peta.has(`${jalur}.${idx}`)) peta.set(`${jalur}.${idx}`, el);
             } else {
-                setJalur(data, jalur, el.value, false);
+                setJalur(data, jalur, nilai, false);
                 if (!peta.has(jalur)) peta.set(jalur, el);
             }
         }
@@ -265,21 +269,24 @@
     const IMPLISIT = ['required', 'required_without', 'required_if', 'accepted'];
     const UKURAN = ['min', 'max', 'between', 'size'];
 
-    function luaskan(pola, data) {   // 'a.*.b' → ['a.0.b', 'a.1.b'] sesuai data
+    function luaskan(pola, data, denganBintang = false) {   // 'a.*.b' → ['a.0.b', 'a.1.b'] sesuai data
         const ks = pola.split('.');
         const hasil = [];
-        (function jalan(i, pre, nilai) {
-            if (i === ks.length) { hasil.push(pre.join('.')); return; }
+        (function jalan(i, pre, nilai, bintang) {
+            if (i === ks.length) { hasil.push(denganBintang ? { k: pre.join('.'), bintang } : pre.join('.')); return; }
             const k = ks[i];
             if (k === '*') {
                 if (nilai === null || typeof nilai !== 'object') return;
-                for (const kk of Object.keys(nilai)) jalan(i + 1, [...pre, kk], nilai[kk]);
+                for (const kk of Object.keys(nilai)) jalan(i + 1, [...pre, kk], nilai[kk], [...bintang, kk]);
             } else {
-                jalan(i + 1, [...pre, k], nilai === null || typeof nilai !== 'object' ? undefined : nilai[k]);
+                jalan(i + 1, [...pre, k], nilai === null || typeof nilai !== 'object' ? undefined : nilai[k], bintang);
             }
-        })(0, [], data);
+        })(0, [], data, []);
         return hasil;
     }
+
+    /** Aturan yang merujuk isian lain: tanda * pada parameternya diganti indeks baris yang sedang divalidasi (Laravel). */
+    const DEPENDEN = ['required_if', 'required_without', 'exclude_unless', 'gt', 'after', 'after_or_equal', 'before', 'before_or_equal'];
 
     const cocokPola = (pola, kunci) => new RegExp('^' + pola.split('*').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^.]*') + '$', 'u').test(kunci);
 
@@ -287,9 +294,14 @@
         const ext = { messages: V.messages, attributes: V.attributes, lang: V.lang, ...ctx };
         // Luaskan pola, simpan pola asal (untuk nama atribut)
         const aturan = [];
-        for (const [pola, daftar] of Object.entries(aturanPola)) {
-            const kunci = pola.includes('*') ? luaskan(pola, data) : [pola];
-            for (const k of kunci) aturan.push({ k, pola, daftar });
+        for (const [pola, daftarPola] of Object.entries(aturanPola)) {
+            const kunci = pola.includes('*') ? luaskan(pola, data, true) : [{ k: pola, bintang: [] }];
+            for (const { k, bintang } of kunci) {
+                const daftar = bintang.length
+                    ? daftarPola.map(([n, prm]) => [n, DEPENDEN.includes(n) ? prm.map((x) => { let i = 0; return x.replace(/\*/g, () => bintang[i++] ?? '*'); }) : prm])
+                    : daftarPola;
+                aturan.push({ k, pola, daftar });
+            }
         }
         const galat = {};
         const dikecualikan = new Set();
@@ -364,6 +376,11 @@
                         break;
                     }
                     case 'distinct': lolos = true; break;
+                    case 'gt': {
+                        const lain = punya(data, param[0]) ? ambil(data, param[0]) : param[0];
+                        lolos = t === 'numeric' ? Number(nilai) > Number(lain) : ukuran(nilai, t) > ukuran(lain, t);
+                        break;
+                    }
                 }
 
                 if (!lolos) {
@@ -383,7 +400,7 @@
             if (daftar.some(([n]) => n === 'array') && v !== null && semua.some((x) => x.startsWith(k + '.'))) continue;
             setJalurLangsung(hasil, k, klon(v));
         }
-        return { galat, data: hasil };
+        return { galat, data: phpArr(hasil) };
     }
 
     function setJalurLangsung(obj, jalur, nilai) {
@@ -391,14 +408,32 @@
         let o = obj;
         ks.forEach((k, i) => {
             if (i === ks.length - 1) { o[k] = nilai; return; }
-            if (o[k] === undefined) o[k] = /^\d+$/.test(ks[i + 1]) ? [] : {};
+            if (o[k] === undefined) o[k] = {};
             o = o[k];
         });
     }
 
+    /** Bentuk larik seperti json_encode PHP: kunci 0..n-1 berurutan → array (termasuk kosong); selain itu objek. */
+    function phpArr(x) {
+        if (isArr(x)) return x.map(phpArr);
+        if (!isObj(x)) return x;
+        const ks = Object.keys(x);
+        const o = {};
+        for (const k of ks) o[k] = phpArr(x[k]);
+        return ks.every((k, i) => k === String(i)) ? ks.map((k) => o[k]) : o;
+    }
+
+    /** FormatsMessages::getAttributeFromLocalArray(): kunci persis, lalu pola berbintang. */
+    function cariAtribut(nm, sumber) {
+        if (sumber[nm]) return sumber[nm];
+        for (const [pola, isi] of Object.entries(sumber)) if (pola.includes('*') && cocokPola(pola, nm) && isi) return isi;
+        return null;
+    }
+
     function namaAtribut(k, pola, ext) {
         for (const nm of k === pola ? [k] : [k, pola]) {
-            if (ext.attributes[nm] !== undefined) return ext.attributes[nm];
+            const a = cariAtribut(nm, ext.attributes);
+            if (a) return a;
         }
         if (pola.includes('*')) return k;
         return k.replace(/_/g, ' ');
@@ -508,13 +543,23 @@
         document.querySelector('[data-nomor]').textContent = ropa.nomor || 'dibuat otomatis saat pertama kali menyimpan';
         document.querySelector('[data-diperbarui]').textContent = ropa.diperbarui ? tglIso(ropa.diperbarui) : '-';
         document.querySelectorAll('[data-ekspor]').forEach((a) => { a.hidden = !filled(ropa.nomor); });
-        const siap = R.lengkap(ropa) && R.koordinatorLengkap(ropa);
-        document.querySelectorAll('[data-aksi-lengkap]').forEach((x) => { x.hidden = !siap; });
+        // ropa/form: bila semua tab tersimpan → Kebijakan Privasi + (Lanjut ke DPIA | Export PDF)
+        const lengkap = R.lengkap(ropa), wajib = lengkap && R.wajibDpia(ropa);
+        document.querySelectorAll('[data-aksi-lengkap]').forEach((x) => {
+            x.hidden = !lengkap;
+            x.querySelector('[data-ke-dpia]').hidden = !wajib;
+            x.querySelector('[data-export-ropa]').hidden = wajib;
+        });
+    }
+
+    function tampilkanModul(nama) {
+        document.querySelectorAll('[data-modul]').forEach((s) => { s.hidden = s.dataset.modul !== nama; });
     }
 
     function tampilkanTab(tab, simpanPesan) {
         if (!TABS.includes(tab)) tab = TABS[0];
         tabAktif = tab;
+        tampilkanModul('ropa');
         document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
         document.querySelectorAll('form[data-ropa-tab]').forEach((f) => { f.hidden = f.dataset.ropaTab !== tab; });
         if (!simpanPesan) pesan('', '');
@@ -656,9 +701,15 @@
         form.querySelectorAll('.error').forEach((x) => x.remove());
         const semua = petaElemen(form, () => true);
         for (const [kunci, msg] of Object.entries(galat)) {
-            // Indeks setelah baris kosong dibuang → indeks baris di form
+            // Indeks setelah baris kosong dibuang → indeks baris di form (bisa bertingkat, mis. residual.ID.0.penanganan.1)
             const ks = kunci.split('.');
-            if (ks.length > 1 && indeksAsal[ks[0]] && /^\d+$/.test(ks[1])) ks[1] = String(indeksAsal[ks[0]][+ks[1]] ?? ks[1]);
+            let bersih = '';
+            for (let i = 0; i < ks.length; i++) {
+                const peta = indeksAsal[bersih];
+                const asli = ks[i];
+                if (peta && /^\d+$/.test(asli)) ks[i] = String(peta[+asli] ?? asli);
+                bersih = bersih ? bersih + '.' + asli : asli;
+            }
             const jalur = ks.join('.');
 
             let el = peta.get(jalur) || semua.find((x) => x.jalur === jalur || (x.anggota && x.jalur === jalur))?.el;
@@ -773,16 +824,32 @@
         const t = Date.parse(inp.ropa.diperbarui);
         ropa.diperbarui = typeof inp.ropa.diperbarui === 'string' && !isNaN(t) ? inp.ropa.diperbarui : sekarangIso();
 
-        // DPIA: dibawa apa adanya; pengisiannya menyusul pada versi offline berikutnya
-        const dpia = isObj(inp.dpia) ? inp.dpia : [];
+        // DPIA: hanya bila RoPA hasil impor lengkap dan memang wajib DPIA (tab dimuat berurutan: VII bergantung pada VI)
+        let dpia = {};
+        const sumberDpia = isObj(inp.dpia) ? inp.dpia : {};
+        const adaDpia = Object.keys(sumberDpia).some((k) => k !== 'diperbarui');
+        if (adaDpia && R.lengkap(ropa) && R.wajibDpia(ropa)) {
+            for (const [tab, label] of Object.entries(D.tabs)) {
+                if (D.otomatis.includes(tab)) continue;
+                const isiTab = sumberDpia[tab];
+                if (!isObj(isiTab) && !isArr(isiTab)) continue;
+                try { dpia[tab] = dataTabDpia(tab, isArr(isiTab) ? {} : isiTab, { ropa, dpia }); }
+                catch (err) { if (!err.galat) throw err; gagal.push('DPIA ' + label); }
+            }
+            if (Object.keys(dpia).length) {
+                const td = Date.parse(sumberDpia.diperbarui);
+                dpia.diperbarui = typeof sumberDpia.diperbarui === 'string' && !isNaN(td) ? sumberDpia.diperbarui : sekarangIso();
+            }
+        } else if (adaDpia) {
+            gagal.push('DPIA (RoPA hasil impor belum lengkap atau tidak mewajibkan DPIA)');
+        }
 
-        state = { ropa, dpia };
+        state = { ropa, dpia: Object.keys(dpia).length ? dpia : [] };
         tulis();
         tampilkanTab(TABS[0], true);
         pesan('ok', pesanOk.replace('%s', nomor)
             + (pakaiNomorBaru ? ` Nomor dokumen baru dibuat (nomor di file: ${nomorFile}).` : '')
-            + (dokumenOtomatis ? ' Informasi Dokumen RoPA (Tab I) diisi otomatis versi 1.0; periksa dan sesuaikan.' : '')
-            + (isObj(dpia) && Object.keys(dpia).length ? ' Data DPIA ikut tersimpan dan akan terbawa saat ekspor; pengisian DPIA tersedia pada pembaruan versi offline berikutnya.' : ''));
+            + (dokumenOtomatis ? ' Informasi Dokumen RoPA (Tab I) diisi otomatis versi 1.0; periksa dan sesuaikan.' : ''));
         if (gagal.length) galatAtas('Sebagian data tidak dimuat karena tidak lolos validasi: ' + gagal.join('; ') + '. Silakan isi ulang bagian tersebut.');
     }
 
@@ -946,12 +1013,14 @@ ${penerimaHtml(pengungkapan, false, 'Tidak ada pengungkapan/penyampaian Data Pri
      * Dokumen cetak: margin & label sama dengan ropa/pdf.blade.php dan PdfFooter
      * (TERBATAS di kanan atas, "Halaman x dari y" ±3,5 cm dari tepi bawah, di atas area footer TTE 3 cm).
      */
-    function dokumenCetak(judul, isi, cssIsi, kelas) {
+    function dokumenCetak(judul, isi, cssIsi, kelas, opsi = {}) {
+        const labelAtas = opsi.label ?? 'TERBATAS';
+        const margin = opsi.margin ?? '1.8cm 1.6cm 4cm 1.6cm';
         return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${e(judul)}</title><style>
 @page {
     size: A4 portrait;
-    margin: 1.8cm 1.6cm 4cm 1.6cm;
-    @top-right { content: "TERBATAS"; font: bold 9pt Helvetica, Arial, sans-serif; letter-spacing: 1.5pt; text-align: center; width: 2.75cm; height: .55cm; margin: auto 0 .55cm auto; padding: 0; border: .75pt solid #000; }
+    margin: ${margin};
+    @top-right { content: "${labelAtas}"; font: bold 9pt Helvetica, Arial, sans-serif; letter-spacing: 1.5pt; text-align: center; width: ${opsi.lebarLabel ?? '2.75cm'}; height: .55cm; margin: auto 0 .55cm auto; padding: 0; border: .75pt solid #000; }
     @bottom-right { content: "Halaman " counter(page) " dari " counter(pages); font: 7.5pt Helvetica, Arial, sans-serif; vertical-align: top; padding-top: .45cm; }
 }
 html, body { margin: 0; padding: 0; }
@@ -1033,12 +1102,15 @@ ${cssIsi}
         if (a) { ev.preventDefault(); tampilkanTab(a.dataset.tab); window.scrollTo({ top: 0 }); return; }
         const ek = ev.target.closest('[data-ekspor]');
         if (ek) { ev.preventDefault(); ekspor(); return; }
-        const pdf = ev.target.closest('[data-open-dialog="dialog-pdf"]');
+        const pdf = ev.target.closest('[data-open-dialog="dialog-pdf"], [data-open-dialog="dialog-pdf-dpia"]');
         if (pdf) {
-            const f = document.querySelector('form[data-aksi="pdf-ropa"]');
+            const f = document.querySelector(`#${pdf.dataset.openDialog} form`);
             if (!f.tanggal.value) f.tanggal.value = hariIni();
             perbaruiNamaTte(f);
+            f.querySelector('[data-galat-pdf]').hidden = true;
         }
+        const keb = ev.target.closest('[data-kebijakan]');
+        if (keb) { ev.preventDefault(); cetakKebijakan(); return; }
     });
 
     function perbaruiNamaTte(f) {
@@ -1065,6 +1137,7 @@ ${cssIsi}
         const tutup = () => f.closest('dialog')?.close();
 
         if (f.dataset.aksi === 'pdf-ropa') { cetakRopa(f); return; }
+        if (f.dataset.aksi === 'pdf-dpia') { cetakDpia(f); return; }
 
         if (f.dataset.aksi === 'impor') {
             const berkas = f.querySelector('input[type=file]').files[0];
@@ -1093,10 +1166,15 @@ ${cssIsi}
         }
     });
 
-    window.addEventListener('hashchange', () => {
-        const t = location.hash.slice(1);
-        if (TABS.includes(t) && t !== tabAktif) tampilkanTab(t);
-    });
+    /* @dpia */
+
+    /** #tab → RoPA, #dpia/tab → DPIA */
+    function rute(simpanPesan) {
+        const h = decodeURIComponent(location.hash.slice(1));
+        if (h.startsWith('dpia')) bukaDpia(h.split('/')[1] || Object.keys(D.tabs)[0], simpanPesan);
+        else tampilkanTab(h || TABS[0], simpanPesan);
+    }
+    window.addEventListener('hashchange', () => rute());
 
     // Persetujuan penggunaan (sekali per browser)
     (function persetujuan() {
@@ -1116,7 +1194,7 @@ ${cssIsi}
     })();
 
     // Uji otomatis (Chrome headless) memakai objek ini; tidak dipakai pengguna.
-    window.__offline = { dataTab, validasi, kumpulkan, muat, isiRopaPdf, dokumenCetak, state: () => state, R };
+    window.__offline = { dataTab, dataTabDpia, validasi, kumpulkan, muat, isiRopaPdf, isiDpiaPdf, isiKebijakanPdf, dokumenCetak, renderTabDpia, state: () => state, R, MR, RD };
 
-    tampilkanTab(location.hash.slice(1) || TABS[0]);
+    rute();
 })();

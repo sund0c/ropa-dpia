@@ -199,7 +199,7 @@ class DpiaController extends Controller
 
         $data = Validator::make(
             $request->all(),
-            $this->rules($tab),
+            $this->rules($tab, $this->konteks()),
             $this->messages(),
             $this->attributes()
         )->validate();
@@ -389,7 +389,7 @@ class DpiaController extends Controller
      */
     private function cleanPengendalian(Request $request): void
     {
-        $ids    = $this->idRisiko();
+        $ids    = $this->konteks()['ids'];
         $ambil  = fn($r, array $keys) => collect($keys)->mapWithKeys(fn($k) => [$k => is_array($r) ? ($r[$k] ?? null) : null])->all();
         $adaIsi = fn(array $row) => collect($row)->contains(fn($v) => filled($v));
 
@@ -430,9 +430,59 @@ class DpiaController extends Controller
     //  Validasi
     // =====================================================================
 
-    private function rules(string $tab): array
+    /**
+     * Data sesi yang menentukan aturan validasi (indikator RoPA, jenis data RoPA, ID risiko Tab VI, rentang tahun).
+     * Versi offline memakai penanda (mis. "__id__") di tempat nilai ini, lalu mengisinya di browser.
+     */
+    private function konteks(): array
     {
-        $rules = $this->rulesTab($tab);
+        $ropa = session('ropa', []);
+        return [
+            'indikator' => RopaStatus::indikatorAktif($ropa),
+            'jenis'     => array_merge(
+                (array) ($ropa['pemetaan']['jenis_umum'] ?? []),
+                (array) ($ropa['pemetaan']['jenis_spesifik'] ?? []),
+            ),
+            'ids'       => $this->idRisiko(),
+            'tahun_min' => (int) now()->year - 1,
+            'tahun_max' => (int) now()->year + 10,
+        ];
+    }
+
+    /** Penanda konteks untuk versi offline (lihat konteks()). */
+    public const OFFLINE_PENANDA = [
+        'indikator' => '__ind__',
+        'jenis'     => '__jenis__',
+        'ids'       => '__id__',
+        'tahun_min' => '__tahun_min__',
+        'tahun_max' => '__tahun_max__',
+    ];
+
+    /** Spesifikasi validasi DPIA untuk versi offline (aturan berpenanda, pesan, atribut). */
+    public function spesifikasiOffline(): array
+    {
+        $p = self::OFFLINE_PENANDA;
+        $ctx = ['indikator' => [$p['indikator']], 'jenis' => [$p['jenis']], 'ids' => [$p['ids']],
+                'tahun_min' => $p['tahun_min'], 'tahun_max' => $p['tahun_max']];
+
+        $rules = [];
+        foreach (array_keys(self::TABS) as $tab) {
+            if (in_array($tab, self::TABS_OTOMATIS, true)) continue;
+            $rules[$tab] = \App\Support\AturanOffline::serialisasi($this->rules($tab, $ctx));
+        }
+
+        return [
+            'rules'      => $rules,
+            'messages'   => $this->messages(),
+            'attributes' => $this->attributes(),
+            'row_fields' => self::ROW_FIELDS,
+            'penanda'    => $p,
+        ];
+    }
+
+    private function rules(string $tab, array $ctx): array
+    {
+        $rules = $this->rulesTab($tab, $ctx);
         if (self::tabWajib($tab)) return $rules;
 
         // Tab opsional: semua aturan "wajib" dilepas, format/isi tetap divalidasi bila diisi
@@ -442,7 +492,7 @@ class DpiaController extends Controller
         ))], $rules);
     }
 
-    private function rulesTab(string $tab): array
+    private function rulesTab(string $tab, array $ctx): array
     {
         return match ($tab) {
             'dokumen' => [
@@ -455,11 +505,11 @@ class DpiaController extends Controller
                 'riwayat.*.deskripsi' => ['required', 'string', 'max:1000'],
                 'riwayat.*.oleh'      => ['required', 'string', 'max:255'],
             ],
-            'risiko'       => $this->rulesRisiko(),
-            'deskripsi'    => $this->rulesDeskripsi(),
+            'risiko'       => $this->rulesRisiko($ctx),
+            'deskripsi'    => $this->rulesDeskripsi($ctx),
             'kebutuhan'    => $this->rulesKebutuhan(),
             'penilaian'    => $this->rulesPenilaian(),
-            'pengendalian' => $this->rulesPengendalian(),
+            'pengendalian' => $this->rulesPengendalian($ctx),
             'rekomendasi'  => [
                 'ppdp_tanggal'          => ['required', 'date_format:Y-m-d'],
                 'ppdp_saran'            => ['required', 'string', 'max:5000'],
@@ -482,22 +532,18 @@ class DpiaController extends Controller
     }
 
     /** Keterangan hanya diterima (dan wajib) untuk indikator yang bernilai Ya menurut RoPA. */
-    private function rulesRisiko(): array
+    private function rulesRisiko(array $ctx): array
     {
         $rules = [];
-        foreach (RopaStatus::indikatorAktif(session('ropa', [])) as $key) {
+        foreach ($ctx['indikator'] as $key) {
             $rules["keterangan.$key"] = ['required', 'string', 'max:2000'];
         }
         return $rules;
     }
 
-    private function rulesDeskripsi(): array
+    private function rulesDeskripsi(array $ctx): array
     {
-        $ropa  = session('ropa', []);
-        $jenis = array_merge(
-            (array) ($ropa['pemetaan']['jenis_umum'] ?? []),
-            (array) ($ropa['pemetaan']['jenis_spesifik'] ?? []),
-        );
+        $jenis = $ctx['jenis'];
 
         return [
             'pihak'              => ['required', 'array', 'max:30'],
@@ -556,17 +602,15 @@ class DpiaController extends Controller
         return $r;
     }
 
-    private function rulesPengendalian(): array
+    private function rulesPengendalian(array $ctx): array
     {
-        $tahun = (int) now()->year;
-
         $r = [
             'kontrol'  => ['array'],
             'residual' => ['required', 'array'],   // kosong = belum ada risiko di Tab VI
         ];
 
         // Setiap risiko: pengendalian boleh kosong, residual minimal satu
-        foreach ($this->idRisiko() as $id) {
+        foreach ($ctx['ids'] as $id) {
             $r["kontrol.$id"]  = ['array', 'max:20'];
             $r["residual.$id"] = ['required', 'array', 'max:20'];
         }
@@ -587,7 +631,7 @@ class DpiaController extends Controller
             'residual.*.*.penanganan.*.langkah' => ['required', 'string', 'max:1000'],
             'residual.*.*.penanganan.*.pj'      => ['required', 'string', 'max:255'],
             'residual.*.*.penanganan.*.bulan'   => ['required', 'integer', 'between:1,12'],
-            'residual.*.*.penanganan.*.tahun'   => ['required', 'integer', 'between:' . ($tahun - 1) . ',' . ($tahun + 10)],
+            'residual.*.*.penanganan.*.tahun'   => ['required', 'integer', 'between:' . $ctx['tahun_min'] . ',' . $ctx['tahun_max']],
             'residual.*.*.penanganan.*.status'  => ['required', Rule::in(array_keys(self::STATUS_PENANGANAN))],
         ];
     }
