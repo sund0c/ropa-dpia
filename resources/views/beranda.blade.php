@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tools Manajemen Aset Persandian</title>
+    <title>Tools Persandian</title>
     <style>
         :root {
             --latar: #1e293b;
@@ -41,16 +41,10 @@
         }
 
         .kepala h1 {
-            margin: 0 0 .6rem;
+            margin: 0;
             font-size: 1.85rem;
             letter-spacing: .5px;
             color: #0f172a;
-        }
-
-        .kepala p {
-            margin: 0;
-            color: #6b7280;
-            line-height: 1.6;
         }
 
         .pilihan {
@@ -216,11 +210,7 @@
 <body>
     <main class="kartu">
         <div class="kepala">
-            <h1>TOOLS MANAJEMEN ASET PERSANDIAN</h1>
-            <p>
-                Berdasarkan praktik baik di Dinas Kominfos Provinsi Bali<br>
-                &copy; 2026 Bidang Persandian
-            </p>
+            <h1>TOOLS PERSANDIAN</h1>
         </div>
 
         @if (session('sesi_berakhir') || session('expired'))

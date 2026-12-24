@@ -15,9 +15,11 @@
 
         <ol class="persetujuan">
             <li>
-                Aplikasi ini adalah alat bantu untuk mempermudah pendataan aset TIK mengacu kepada
-                <em>best practice</em> di Diskominfos Provinsi Bali. Dipersilakan menyesuaikan jika memiliki format
-                dan kebijakan terkait pengelolaan aset TIK. Satu sesi digunakan untuk mendata satu aset.
+                Aplikasi ini adalah alat bantu untuk mempermudah pendataan aset TIK. Dipersilakan menyesuaikan jika
+                memiliki format dan kebijakan terkait pengelolaan aset TIK. Untuk acuan yang lebih up-to-date silahkan
+                menggunakan referensi BSSN di
+                <a href="https://drive.google.com/drive/folders/1emPA-37BShqvTnC6XzmklrAwezLqFtan" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://drive.google.com/drive/folders/1emPA-37BShqvTnC6XzmklrAwezLqFtan</a>.
+                Satu sesi digunakan untuk mendata satu aset.
             </li>
             <li>
                 Dengan menggunakan aplikasi ini, pengguna memahami dan menyetujui bahwa aplikasi ini adalah alat bantu
