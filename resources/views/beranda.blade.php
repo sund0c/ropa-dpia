@@ -149,6 +149,50 @@
             font-size: .95rem;
         }
 
+        .dialog {
+            width: calc(100% - 2rem);
+            max-width: 520px;
+            padding: 1.75rem;
+            border: 0;
+            border-radius: 14px;
+            color: inherit;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+        }
+
+        .dialog::backdrop {
+            background: rgba(15, 23, 42, .6);
+        }
+
+        .dialog h2 {
+            margin: 0 0 .75rem;
+            color: #0f172a;
+        }
+
+        .dialog p {
+            margin: 0 0 1.25rem;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .dialog a {
+            color: #1e40af;
+        }
+
+        .dialog form {
+            text-align: right;
+        }
+
+        .dialog button {
+            padding: .6rem 1.4rem;
+            border: 0;
+            border-radius: 8px;
+            background: #1e40af;
+            color: #fff;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
         @media (max-width: 560px) {
             .kartu {
                 padding: 1.75rem 1.1rem;
@@ -199,7 +243,7 @@
                 <span class="panah">→</span>
             </a>
 
-            <a class="tombol" href="{{ route('ropa.form') }}">
+            <a class="tombol" href="{{ route('ropa.form') }}" data-popup="dialog-ropa-dpia">
                 <span class="huruf">B</span>
                 <span class="teks">
                     <strong>PENYUSUNAN ROPA &amp; DPIA</strong>
@@ -208,11 +252,11 @@
                 <span class="panah">→</span>
             </a>
 
-            <a class="tombol" href="{{ route('risiko.form') }}">
+            <a class="tombol" href="{{ route('risiko.form') }}" data-popup="dialog-risiko">
                 <span class="huruf">C</span>
                 <span class="teks">
-                    <strong>MANAJEMEN RISIKO</strong>
-                    <small>Penyusunan dokumen manajemen risiko aset</small>
+                    <strong>MANAJEMEN RISIKO KEAMANAN</strong>
+                    <small>Penyusunan dokumen register risiko keamanan</small>
                 </span>
                 <span class="panah">→</span>
             </a>
@@ -235,12 +279,28 @@
                 <span class="panah">→</span>
             </a>
         </nav>
-
-        <p style="margin:1.25rem 0 0; text-align:center; font-size:.85rem; color:#6b7280">
-            Perlu bekerja tanpa internet?
-            <a href="{{ route('offline.unduh') }}" style="color:#1e40af">Unduh versi offline RoPA &amp; DPIA (HTML)</a>
-        </p>
     </main>
+
+    <x-popup-modul modul="ropa-dpia" judul="RoPA & DPIA">Gunakan tools offline dari BSSN yang bisa diunduh di link <a href="https://drive.bssn.go.id/index.php/s/F9sXSJFXXWAkMHH" target="_blank" rel="noopener noreferrer">https://drive.bssn.go.id/index.php/s/F9sXSJFXXWAkMHH</a> (password: Persandian2026). Khusus untuk Perangkat Daerah Pemprov Bali bisa menggunakan aplikasi PERISAI.</x-popup-modul>
+
+    <x-popup-modul modul="risiko" judul="Manajemen Risiko Keamanan">Gunakan kertas kerja (xls) dari BSSN yang bisa diunduh di link <a href="https://drive.proton.me/urls/3PYP2NR2G8#VvJws7PmbEOX" target="_blank" rel="noopener noreferrer">https://drive.proton.me/urls/3PYP2NR2G8#VvJws7PmbEOX</a> (Password: {{ 't3mdLatt3#M@nr!5K&' }}) Khusus untuk Perangkat Daerah Pemprov Bali bisa menggunakan aplikasi PERISAI.</x-popup-modul>
+
+    <script>
+        document.querySelectorAll('[data-popup]').forEach((tautan) => {
+            const dlg = document.getElementById(tautan.dataset.popup);
+
+            tautan.addEventListener('click', (e) => {
+                e.preventDefault();
+                dlg.showModal();
+            });
+
+            // Dialihkan dari alamat modul yang ditutup: jadikan popup modal
+            if (dlg.open) {
+                dlg.close();
+                dlg.showModal();
+            }
+        });
+    </script>
 </body>
 
 </html>

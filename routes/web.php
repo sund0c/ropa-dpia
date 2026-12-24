@@ -9,6 +9,7 @@ use App\Http\Controllers\RopaController;
 use App\Http\Middleware\EnsurePersetujuan;
 use App\Http\Middleware\EnsurePersetujuanAset;
 use App\Http\Middleware\EnsurePersetujuanRisiko;
+use App\Http\Middleware\TutupModul;
 use App\Http\Controllers\RisikoController;
 use App\Http\Controllers\RisikoDataController;
 use App\Http\Controllers\InsidenController;
@@ -25,61 +26,65 @@ use Illuminate\Support\Facades\Route;
 // =====================================================================
 Route::get('/', fn() => view('beranda'))->name('beranda');
 
-// Versi offline RoPA & DPIA (satu file HTML, dibangkitkan dari form & aturan yang sama)
-Route::get('/ropa-dpia/offline', [\App\Http\Controllers\OfflineController::class, 'unduh'])
-    ->middleware('throttle:20,1')
-    ->name('offline.unduh');
+// RoPA & DPIA DITUTUP: semua route di grup ini dialihkan ke beranda (lihat TutupModul)
+Route::middleware(TutupModul::class . ':ropa-dpia')->group(function () {
 
-// =====================================================================
-//  MODUL B — RoPA & DPIA
-// =====================================================================
+    // Versi offline RoPA & DPIA (satu file HTML, dibangkitkan dari form & aturan yang sama)
+    Route::get('/ropa-dpia/offline', [\App\Http\Controllers\OfflineController::class, 'unduh'])
+        ->middleware('throttle:20,1')
+        ->name('offline.unduh');
 
-Route::get('/persetujuan', function () {
-    return session()->has('persetujuan')
-        ? redirect()->route('ropa.form')
-        : view('persetujuan');
-})->name('persetujuan');
+    // =====================================================================
+    //  MODUL B — RoPA & DPIA
+    // =====================================================================
 
-Route::post('/persetujuan', function (Request $request) {
-    $request->validate(
-        ['setuju' => ['accepted']],
-        ['setuju.accepted' => 'Centang pernyataan persetujuan untuk melanjutkan.']
-    );
+    Route::get('/persetujuan', function () {
+        return session()->has('persetujuan')
+            ? redirect()->route('ropa.form')
+            : view('persetujuan');
+    })->name('persetujuan');
 
-    $request->session()->regenerate();
-    session(['persetujuan' => now()->toIso8601String()]);
+    Route::post('/persetujuan', function (Request $request) {
+        $request->validate(
+            ['setuju' => ['accepted']],
+            ['setuju.accepted' => 'Centang pernyataan persetujuan untuk melanjutkan.']
+        );
 
-    return redirect()->route('ropa.form');
-})->name('persetujuan.setuju');
+        $request->session()->regenerate();
+        session(['persetujuan' => now()->toIso8601String()]);
 
-Route::middleware([EnsurePersetujuan::class, 'cache.headers:no_store;private'])->group(function () {
+        return redirect()->route('ropa.form');
+    })->name('persetujuan.setuju');
 
-    // RoPA
-    Route::get('/ropa',        [RopaController::class, 'form'])->name('ropa.form');
-    Route::post('/ropa/pdf',    [RopaController::class, 'pdf'])->name('ropa.pdf');
-    Route::get('/ropa/kebijakan-privasi', [\App\Http\Controllers\KebijakanPrivasiController::class, 'pdf'])->name('ropa.kebijakan');
-    Route::post('/ropa/{tab}', [RopaController::class, 'save'])->name('ropa.save');
+    Route::middleware([EnsurePersetujuan::class, 'cache.headers:no_store;private'])->group(function () {
 
-    // DPIA
-    Route::get('/dpia',                     [DpiaController::class, 'form'])->name('dpia.form');
-    Route::post('/dpia/pdf',                 [DpiaController::class, 'pdf'])->name('dpia.pdf');
-    Route::post('/dpia/metodologi/default', [DpiaController::class, 'resetMetodologi'])->name('dpia.metodologi.default');
-    Route::post('/dpia/inheren/default',    [DpiaController::class, 'resetInheren'])->name('dpia.inheren.default');
-    Route::post('/dpia/{tab}',              [DpiaController::class, 'save'])->name('dpia.save');
+        // RoPA
+        Route::get('/ropa',        [RopaController::class, 'form'])->name('ropa.form');
+        Route::post('/ropa/pdf',    [RopaController::class, 'pdf'])->name('ropa.pdf');
+        Route::get('/ropa/kebijakan-privasi', [\App\Http\Controllers\KebijakanPrivasiController::class, 'pdf'])->name('ropa.kebijakan');
+        Route::post('/ropa/{tab}', [RopaController::class, 'save'])->name('ropa.save');
 
-    // Ekspor / impor data RoPA & DPIA (JSON)
-    Route::get('/data/ekspor', [DataController::class, 'ekspor'])->name('data.ekspor');
-    Route::post('/data/impor', [DataController::class, 'impor'])->name('data.impor');
-    Route::post('/data/impor-contoh', [DataController::class, 'imporContoh'])->name('data.impor-contoh');
+        // DPIA
+        Route::get('/dpia',                     [DpiaController::class, 'form'])->name('dpia.form');
+        Route::post('/dpia/pdf',                 [DpiaController::class, 'pdf'])->name('dpia.pdf');
+        Route::post('/dpia/metodologi/default', [DpiaController::class, 'resetMetodologi'])->name('dpia.metodologi.default');
+        Route::post('/dpia/inheren/default',    [DpiaController::class, 'resetInheren'])->name('dpia.inheren.default');
+        Route::post('/dpia/{tab}',              [DpiaController::class, 'save'])->name('dpia.save');
 
-    // Sesi baru: SELURUH sesi diakhiri (Aset, RoPA, DPIA, persetujuan) → semua tab lain kedaluwarsa
-    Route::post('/reset', function () {
-        session()->invalidate();
-        session()->regenerateToken();
+        // Ekspor / impor data RoPA & DPIA (JSON)
+        Route::get('/data/ekspor', [DataController::class, 'ekspor'])->name('data.ekspor');
+        Route::post('/data/impor', [DataController::class, 'impor'])->name('data.impor');
+        Route::post('/data/impor-contoh', [DataController::class, 'imporContoh'])->name('data.impor-contoh');
 
-        return redirect()->route('persetujuan')
-            ->with('saved', 'Sesi sebelumnya telah diakhiri dan seluruh data (Aset TIK, RoPA, DPIA) dihapus. Setujui pernyataan penggunaan untuk memulai sesi baru.');
-    })->name('session.reset');
+        // Sesi baru: SELURUH sesi diakhiri (Aset, RoPA, DPIA, persetujuan) → semua tab lain kedaluwarsa
+        Route::post('/reset', function () {
+            session()->invalidate();
+            session()->regenerateToken();
+
+            return redirect()->route('persetujuan')
+                ->with('saved', 'Sesi sebelumnya telah diakhiri dan seluruh data (Aset TIK, RoPA, DPIA) dihapus. Setujui pernyataan penggunaan untuk memulai sesi baru.');
+        })->name('session.reset');
+    });
 });
 
 // =====================================================================
@@ -132,45 +137,49 @@ Route::middleware([EnsurePersetujuanAset::class, 'cache.headers:no_store;private
 //  Route statis didaftarkan sebelum /risiko/{tab}
 // =====================================================================
 
-Route::get('/risiko/persetujuan', function () {
-    return session()->has('persetujuan_risiko')
-        ? redirect()->route('risiko.form')
-        : view('risiko.persetujuan');
-})->name('risiko.persetujuan');
+// Manajemen Risiko DITUTUP: semua route di grup ini dialihkan ke beranda (lihat TutupModul)
+Route::middleware(TutupModul::class . ':risiko')->group(function () {
 
-Route::post('/risiko/persetujuan', function (Request $request) {
-    $request->validate(
-        ['setuju' => ['accepted']],
-        ['setuju.accepted' => 'Centang pernyataan persetujuan untuk melanjutkan.']
-    );
+    Route::get('/risiko/persetujuan', function () {
+        return session()->has('persetujuan_risiko')
+            ? redirect()->route('risiko.form')
+            : view('risiko.persetujuan');
+    })->name('risiko.persetujuan');
 
-    $request->session()->regenerate();
-    session(['persetujuan_risiko' => now()->toIso8601String()]);
+    Route::post('/risiko/persetujuan', function (Request $request) {
+        $request->validate(
+            ['setuju' => ['accepted']],
+            ['setuju.accepted' => 'Centang pernyataan persetujuan untuk melanjutkan.']
+        );
 
-    return redirect()->route('risiko.form');
-})->name('risiko.persetujuan.setuju');
+        $request->session()->regenerate();
+        session(['persetujuan_risiko' => now()->toIso8601String()]);
 
-Route::middleware([EnsurePersetujuanRisiko::class, 'cache.headers:no_store;private'])
-    ->prefix('risiko')->name('risiko.')->group(function () {
+        return redirect()->route('risiko.form');
+    })->name('risiko.persetujuan.setuju');
 
-        Route::get('/',            [RisikoController::class, 'form'])->name('form');
-        Route::post('/pdf',        [RisikoController::class, 'pdf'])->name('pdf');
-        Route::get('/data/ekspor', [RisikoDataController::class, 'ekspor'])->name('data.ekspor');
-        Route::post('/data/impor', [RisikoDataController::class, 'impor'])->name('data.impor');
+    Route::middleware([EnsurePersetujuanRisiko::class, 'cache.headers:no_store;private'])
+        ->prefix('risiko')->name('risiko.')->group(function () {
 
-        // Sesi baru: SELURUH sesi diakhiri (semua modul) → semua tab lain kedaluwarsa
-        Route::post('/reset', function () {
-            session()->invalidate();
-            session()->regenerateToken();
+            Route::get('/',            [RisikoController::class, 'form'])->name('form');
+            Route::post('/pdf',        [RisikoController::class, 'pdf'])->name('pdf');
+            Route::get('/data/ekspor', [RisikoDataController::class, 'ekspor'])->name('data.ekspor');
+            Route::post('/data/impor', [RisikoDataController::class, 'impor'])->name('data.impor');
 
-            return redirect()->route('risiko.persetujuan')
-                ->with('saved', 'Sesi sebelumnya telah diakhiri dan seluruh data dihapus. Setujui pernyataan penggunaan untuk memulai sesi baru.');
-        })->name('reset');
+            // Sesi baru: SELURUH sesi diakhiri (semua modul) → semua tab lain kedaluwarsa
+            Route::post('/reset', function () {
+                session()->invalidate();
+                session()->regenerateToken();
 
-        Route::post('/peta/default', [RisikoController::class, 'resetPeta'])->name('peta.default');
+                return redirect()->route('risiko.persetujuan')
+                    ->with('saved', 'Sesi sebelumnya telah diakhiri dan seluruh data dihapus. Setujui pernyataan penggunaan untuk memulai sesi baru.');
+            })->name('reset');
 
-        Route::post('/{tab}', [RisikoController::class, 'save'])->name('save');   // paling akhir
-    });
+            Route::post('/peta/default', [RisikoController::class, 'resetPeta'])->name('peta.default');
+
+            Route::post('/{tab}', [RisikoController::class, 'save'])->name('save');   // paling akhir
+        });
+});
 
 // =====================================================================
 //  MODUL D — Laporan Penanganan Insiden
